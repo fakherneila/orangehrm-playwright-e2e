@@ -145,6 +145,8 @@ ADMIN_PASS=admin123
 
 Use valid credentials for the target OrangeHRM environment. Never commit your `.env` file.
 
+GitHub Actions uses these public demo values when the corresponding repository secrets (`BASE_URL`, `ADMIN_USER`, and `ADMIN_PASS`) are not set. Configure those secrets to run the workflow against a different environment.
+
 ### 4. Install Playwright browsers
 
 ```bash
