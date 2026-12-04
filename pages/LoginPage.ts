@@ -7,8 +7,8 @@ export class LoginPage {
   readonly alert: Locator;
 
   constructor(private readonly page: Page) {
-    this.username = page.getByPlaceholder("Username");
-    this.password = page.getByPlaceholder("Password");
+    this.username = page.locator('input[name="username"]');
+    this.password = page.locator('input[name="password"]');
     this.submit = page.getByRole("button", { name: "Login" });
     this.alert = page.locator(".oxd-alert-content-text");
   }

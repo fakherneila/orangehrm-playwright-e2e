@@ -14,8 +14,8 @@ setup("authenticate as Admin", async ({ page }) => {
 
   await page.goto("/web/index.php/auth/login");
 
-  await page.getByPlaceholder("Username").fill(username);
-  await page.getByPlaceholder("Password").fill(password);
+  await page.locator('input[name="username"]').fill(username);
+  await page.locator('input[name="password"]').fill(password);
 
   await page.getByRole("button", { name: "Login" }).click();
 
