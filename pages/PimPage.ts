@@ -36,6 +36,15 @@ export class PimPage {
     await expect(this.page).toHaveURL(/viewPersonalDetails/);
   }
 
+  // Après une création par l'UI : .../viewPersonalDetails/empNumber/184 -> 184
+  currentEmpNumber(): number {
+    const match = this.page.url().match(/empNumber\/(\d+)/);
+    if (!match) {
+      throw new Error(`empNumber introuvable dans l'URL : ${this.page.url()}`);
+    }
+    return Number(match[1]);
+  }
+
   async searchByName(employee: EmployeeData) {
     await this.gotoList();
 
