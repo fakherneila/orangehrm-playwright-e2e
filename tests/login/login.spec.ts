@@ -10,7 +10,7 @@ test.use({
 });
 
 test.describe("Login", () => {
-  test("LG-01 - Valid credentials reach the dashboard", async ({
+  test("LG-01 - Valid credentials reach the dashboard", { tag: "@smoke" }, async ({
     page,
     loginPage,
   }) => {
@@ -21,7 +21,10 @@ test.describe("Login", () => {
     await expect(page).toHaveURL(/dashboard/);
   });
 
-  test("LG-02 - Invalid username is rejected", async ({ page, loginPage }) => {
+  test("LG-02 - Invalid username is rejected", { tag: "@regression" }, async ({
+    page,
+    loginPage,
+  }) => {
     await loginPage.goto();
 
     await loginPage.login("wrong-user", process.env.ADMIN_PASS!);
@@ -31,7 +34,10 @@ test.describe("Login", () => {
     await expect(page).toHaveURL(/login/);
   });
 
-  test("LG-03 - Invalid password is rejected", async ({ page, loginPage }) => {
+  test("LG-03 - Invalid password is rejected", { tag: "@regression" }, async ({
+    page,
+    loginPage,
+  }) => {
     await loginPage.goto();
 
     await loginPage.login(process.env.ADMIN_USER!, "WrongPassword123");
@@ -41,10 +47,12 @@ test.describe("Login", () => {
     await expect(page).toHaveURL(/login/);
   });
 
-test("LG-04 - Empty fields show required errors", async ({ loginPage }) => {
-  await loginPage.goto();
-  await loginPage.submit.click();
+  test("LG-04 - Empty fields show required errors", { tag: "@regression" }, async ({
+    loginPage,
+  }) => {
+    await loginPage.goto();
+    await loginPage.submit.click();
 
-  await expect(loginPage.requiredErrors()).toHaveCount(2);
-});
+    await expect(loginPage.requiredErrors()).toHaveCount(2);
+  });
 });
