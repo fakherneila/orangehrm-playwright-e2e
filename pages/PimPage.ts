@@ -1,0 +1,67 @@
+import { Locator, Page, expect } from "@playwright/test";
+import { EmployeeData } from "../utils/dataFactory";
+
+export class PimPage {
+  readonly firstName: Locator;
+  readonly lastName: Locator;
+  readonly saveButton: Locator;
+  readonly requiredErrors: Locator;
+  readonly employeeNameSearch: Locator;
+  readonly searchButton: Locator;
+
+  constructor(private readonly page: Page) {
+    this.firstName = page.getByPlaceholder("First Name");
+    this.lastName = page.getByPlaceholder("Last Name");
+    this.saveButton = page.getByRole("button", { name: "Save" });
+    this.requiredErrors = page.getByText("Required", { exact: true });
+    this.employeeNameSearch = page
+      .getByPlaceholder("Type for hints...")
+      .first();
+    this.searchButton = page.getByRole("button", { name: "Search" });
+  }
+
+  async gotoAdd() {
+    await this.page.goto("/web/index.php/pim/addEmployee");
+  }
+
+  async gotoList() {
+    await this.page.goto("/web/index.php/pim/viewEmployeeList");
+  }
+
+  async addEmployee(employee: EmployeeData) {
+    await this.gotoAdd();
+    await this.firstName.fill(employee.firstName);
+    await this.lastName.fill(employee.lastName);
+    await this.saveButton.click();
+    await expect(this.page).toHaveURL(/viewPersonalDetails/);
+  }
+
+  async searchByName(employee: EmployeeData) {
+    await this.gotoList();
+
+    await this.employeeNameSearch.fill(employee.firstName);
+
+    // Le texte de l'option contient un double espace : on filtre sur le prénom unique
+    const suggestion = this.page
+      .locator(".oxd-autocomplete-option")
+      .filter({ hasText: employee.firstName });
+    await suggestion.first().click();
+
+    const listLoaded = this.page.waitForResponse(
+      (r) =>
+        r.url().includes("/api/v2/pim/employees") &&
+        r.url().includes("nameOrId") === false &&
+        r.request().method() === "GET" &&
+        r.status() === 200,
+    );
+    await this.searchButton.click();
+    await listLoaded;
+  }
+
+  employeeRow(employee: EmployeeData): Locator {
+    return this.page
+      .getByRole("row")
+      .filter({ hasText: employee.firstName })
+      .filter({ hasText: employee.lastName });
+  }
+}
