@@ -8,7 +8,9 @@
     "test:chromium": "playwright test --project=chromium",
     "report:generate": "allure generate ./allure-results --clean",
     "report:open": "allure open ./allure-report",
-    "report:serve": "allure serve ./allure-results"
+    "report:serve": "allure serve ./allure-results",
+    "test:smoke": "playwright test --project=chromium --grep @smoke",
+    "test:regression": "playwright test --project=chromium --grep @regression"
   },
   "keywords": [],
   "type": "commonjs",

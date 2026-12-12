@@ -41,8 +41,10 @@ orangehrm-playwright-e2e/
 │   ├── auth.setup.ts          # Logs in once and saves the session
 │   ├── login/
 │   │   └── login.spec.ts      # Authentication scenarios
-│   └── pim/
-│       └── employee.spec.ts   # Employee management scenarios
+│   ├── pim/
+│   │   └── employee.spec.ts   # Employee management scenarios
+│   └── api/
+│       └── employees.api.spec.ts  # API scenarios
 │
 ├── utils/
 │   └── dataFactory.ts         # Unique employee data generator
@@ -69,24 +71,31 @@ orangehrm-playwright-e2e/
 
 - **Log in once.** A `setup` project authenticates as Admin and saves the session to `.auth/admin.json`. The `chromium` project depends on it.
 - **Unique data.** Every employee gets a generated first name (`QA` prefix plus a short unique id), so tests never depend on records that already exist on the shared demo.
-- **API setup, UI verification.** When an employee is only a precondition (for example PIM-04), the `employee` fixture creates it through the API and deletes it after the test. The UI is used only for the behavior under test.
+- **API setup, UI verification.** When an employee is only a precondition (PIM-04, PIM-05, PIM-06), the `employee` fixture creates it through the API and deletes it after the test. The UI is used only for the behavior under test.
 - **Save before navigating.** `addEmployee()` waits for the Personal Details page, so the employee is persisted before any follow-up navigation.
+- **Hydration-aware edits.** The Personal Details header renders before the form is filled, so `gotoDetails()` waits for the real field values before editing.
 - **Autocomplete handling.** The Employee Name suggestion text contains a double space, so suggestions are matched on the unique first name and rows on first name and last name separately.
+- **Safe deletion.** `deleteEmployee()` asserts that exactly one row matches before clicking the trash icon.
 - **No fixed waits.** The suite relies on Playwright auto-waiting and web-first assertions. No `waitForTimeout`.
 
 ## Implemented Test Scenarios
 
-| ID | Scenario | Status |
-|---|---|---|
-| LG-01 | Valid credentials reach the dashboard | Passed |
-| LG-02 | Invalid username is rejected | Passed |
-| LG-03 | Invalid password is rejected | Passed |
-| LG-04 | Empty fields show required errors | Passed |
-| PIM-01 | Add an employee with required fields | Passed |
-| PIM-03 | First name and last name are required | Passed |
-| PIM-04 | Search for a newly created employee | Passed |
+| ID | Scenario | Tag | Status |
+|---|---|---|---|
+| LG-01 | Valid credentials reach the dashboard | - | Passed |
+| LG-02 | Invalid username is rejected | - | Passed |
+| LG-03 | Invalid password is rejected | - | Passed |
+| LG-04 | Empty fields show required errors | - | Passed |
+| PIM-01 | Add an employee with required fields | @smoke | Passed |
+| PIM-03 | First name and last name are required | @regression | Passed |
+| PIM-04 | Search for a newly created employee | @regression | Passed |
+| PIM-05 | Edited middle name persists after reload | @regression | Passed |
+| PIM-06 | Deleting an employee removes it from the list | @regression | Passed |
+| API-01 | Listing employees returns 200 and a data array | @smoke | Passed |
+| API-02 | Creating an employee returns an empNumber | @regression | Passed |
+| API-03 | Unauthenticated request is rejected | @regression | Passed |
 
-**Latest local execution: 8/8 passed** (7 tests plus the authentication setup), on Chromium with 2 workers. The same suite passes in GitHub Actions.
+**12 automated tests** (plus the authentication setup), all passing locally on Chromium with 2 workers.
 
 ## Getting Started
 
@@ -168,6 +177,9 @@ Open Allure reports through these commands rather than double-clicking `index.ht
 |---|---|
 | `npx playwright test --project=chromium` | Run the full Chromium suite |
 | `npx playwright test tests/pim/employee.spec.ts --project=chromium` | Run the PIM tests |
+| `npx playwright test tests/api --project=chromium` | Run the API tests |
+| `npx playwright test --project=chromium --grep @smoke` | Run smoke tests |
+| `npx playwright test --project=chromium --grep @regression` | Run regression tests |
 | `npx playwright test --project=chromium --grep "PIM-04" --workers=1` | Run a single test |
 | `npx playwright test --headed` | Run with a visible browser |
 | `npx playwright test --ui` | Open UI mode |
@@ -177,7 +189,7 @@ Open Allure reports through these commands rather than double-clicking `index.ht
 
 ## Continuous Integration
 
-The workflow in `.github/workflows/playwright.yml` runs the suite on every push. The latest runs are green.
+The workflow in `.github/workflows/playwright.yml` runs the suite on every push.
 
 ## Roadmap
 
@@ -190,19 +202,20 @@ The workflow in `.github/workflows/playwright.yml` runs the suite on every push.
 - [x] Unique test data generation.
 - [x] GitHub Actions workflow running the suite.
 - [x] API client and `employee` fixture with automatic cleanup.
-- [x] PIM add, validation and search (PIM-01, PIM-03, PIM-04).
-- [ ] Remaining PIM scenarios: edit (PIM-05), delete (PIM-06), duplicate ID, filters.
+- [x] PIM add, validation, search, edit and delete (PIM-01, 03, 04, 05, 06).
+- [x] API tests: list, create, unauthenticated request (API-01 to API-03).
+- [x] `@smoke` / `@regression` tags on PIM and API tests.
+- [ ] Tags on login tests and npm scripts for each group.
+- [ ] Remaining PIM scenarios: duplicate ID, filters, login details at creation.
 - [ ] Admin user management tests.
 - [ ] Leave workflow tests, including a cross-user flow.
 - [ ] My Info profile tests.
-- [ ] API tests (list, create, unauthenticated request).
 - [ ] Accessibility checks.
-- [ ] `@smoke` / `@regression` tags and npm scripts.
 - [ ] Linting and formatting (ESLint, Prettier).
 - [ ] Allure results published from CI.
 - [ ] Stability evaluation over repeated runs.
 - [ ] Documentation: test plan, test case catalog, bug reports, architecture diagram.
-- [ ] Expand the suite to at least 30 automated tests.
+- [ ] Expand the suite to at least 30 automated tests (12 so far).
 
 ## Test Automation Principles
 
