@@ -28,14 +28,15 @@ orangehrm-playwright-e2e/
 │       └── playwright.yml     # CI pipeline
 │
 ├── api/
-│   └── ApiClient.ts           # Create/delete employees through OrangeHRM's internal API
+│   └── ApiClient.ts           # Create/delete employees and system users via OrangeHRM's internal API
 │
 ├── fixtures/
-│   └── test.ts                # Custom fixtures: page objects, api, employee (auto-cleanup)
+│   └── test.ts                # Fixtures: page objects, api, employee, systemUser (auto-cleanup)
 │
 ├── pages/
 │   ├── LoginPage.ts           # Login page object
-│   └── PimPage.ts             # PIM (employee) page object
+│   ├── PimPage.ts             # PIM (employee) page object
+│   └── AdminPage.ts           # Admin (system users) page object
 │
 ├── tests/
 │   ├── auth.setup.ts          # Logs in once and saves the session
@@ -43,8 +44,10 @@ orangehrm-playwright-e2e/
 │   │   └── login.spec.ts      # Authentication scenarios
 │   ├── pim/
 │   │   └── employee.spec.ts   # Employee management scenarios
+│   ├── admin/
+│   │   └── user-management.spec.ts  # System user scenarios
 │   └── api/
-│       └── employees.api.spec.ts  # API scenarios
+│       └── employees.api.spec.ts    # API scenarios
 │
 ├── utils/
 │   └── dataFactory.ts         # Unique employee data generator
@@ -71,31 +74,39 @@ orangehrm-playwright-e2e/
 
 - **Log in once.** A `setup` project authenticates as Admin and saves the session to `.auth/admin.json`. The `chromium` project depends on it.
 - **Unique data.** Every employee gets a generated first name (`QA` prefix plus a short unique id), so tests never depend on records that already exist on the shared demo.
-- **API setup, UI verification.** When an employee is only a precondition (PIM-04, PIM-05, PIM-06), the `employee` fixture creates it through the API and deletes it after the test. The UI is used only for the behavior under test.
+- **API setup, UI verification.** When data is only a precondition, the `employee` and `systemUser` fixtures create it through the API and delete it after the test. The UI is used only for the behavior under test.
+- **Ordered teardown.** The `systemUser` fixture deletes the user before its employee.
+- **Cross-user checks.** AD-03 opens a second browser context without the admin session to log in as the newly created ESS user.
 - **Save before navigating.** `addEmployee()` waits for the Personal Details page, so the employee is persisted before any follow-up navigation.
 - **Hydration-aware edits.** The Personal Details header renders before the form is filled, so `gotoDetails()` waits for the real field values before editing.
 - **Autocomplete handling.** The Employee Name suggestion text contains a double space, so suggestions are matched on the unique first name and rows on first name and last name separately.
-- **Safe deletion.** `deleteEmployee()` asserts that exactly one row matches before clicking the trash icon.
+- **Labels not bound to inputs.** On the Admin forms, fields are located from the `.oxd-input-group` that contains the label text.
+- **Safe deletion.** `deleteEmployee()` and `deleteUser()` assert that exactly one row matches before clicking the trash icon.
 - **No fixed waits.** The suite relies on Playwright auto-waiting and web-first assertions. No `waitForTimeout`.
 
 ## Implemented Test Scenarios
 
 | ID | Scenario | Tag | Status |
 |---|---|---|---|
-| LG-01 | Valid credentials reach the dashboard | - | Passed |
-| LG-02 | Invalid username is rejected | - | Passed |
-| LG-03 | Invalid password is rejected | - | Passed |
-| LG-04 | Empty fields show required errors | - | Passed |
+| LG-01 | Valid credentials reach the dashboard | @smoke | Passed |
+| LG-02 | Invalid username is rejected | @regression | Passed |
+| LG-03 | Invalid password is rejected | @regression | Passed |
+| LG-04 | Empty fields show required errors | @regression | Passed |
 | PIM-01 | Add an employee with required fields | @smoke | Passed |
 | PIM-03 | First name and last name are required | @regression | Passed |
 | PIM-04 | Search for a newly created employee | @regression | Passed |
 | PIM-05 | Edited middle name persists after reload | @regression | Passed |
 | PIM-06 | Deleting an employee removes it from the list | @regression | Passed |
+| AD-00 | Add User form shows its main controls | @smoke | Passed |
+| AD-02 | Search a system user by username | @regression | Passed |
+| AD-03 | A new ESS user can log in | @regression | Passed |
+| AD-04 | Delete a system user | @regression | Passed |
+| NV-01 | Sidebar shows the main modules for Admin | @smoke | Passed |
 | API-01 | Listing employees returns 200 and a data array | @smoke | Passed |
 | API-02 | Creating an employee returns an empNumber | @regression | Passed |
 | API-03 | Unauthenticated request is rejected | @regression | Passed |
 
-**12 automated tests** (plus the authentication setup), all passing locally on Chromium with 2 workers.
+**17 automated tests** (plus the authentication setup), all passing locally on Chromium with 2 workers.
 
 ## Getting Started
 
@@ -176,10 +187,11 @@ Open Allure reports through these commands rather than double-clicking `index.ht
 | Command | Description |
 |---|---|
 | `npx playwright test --project=chromium` | Run the full Chromium suite |
+| `npm run test:smoke` | Run the `@smoke` tests |
+| `npm run test:regression` | Run the `@regression` tests |
 | `npx playwright test tests/pim/employee.spec.ts --project=chromium` | Run the PIM tests |
+| `npx playwright test tests/admin --project=chromium` | Run the Admin tests |
 | `npx playwright test tests/api --project=chromium` | Run the API tests |
-| `npx playwright test --project=chromium --grep @smoke` | Run smoke tests |
-| `npx playwright test --project=chromium --grep @regression` | Run regression tests |
 | `npx playwright test --project=chromium --grep "PIM-04" --workers=1` | Run a single test |
 | `npx playwright test --headed` | Run with a visible browser |
 | `npx playwright test --ui` | Open UI mode |
@@ -204,10 +216,11 @@ The workflow in `.github/workflows/playwright.yml` runs the suite on every push.
 - [x] API client and `employee` fixture with automatic cleanup.
 - [x] PIM add, validation, search, edit and delete (PIM-01, 03, 04, 05, 06).
 - [x] API tests: list, create, unauthenticated request (API-01 to API-03).
-- [x] `@smoke` / `@regression` tags on PIM and API tests.
-- [ ] Tags on login tests and npm scripts for each group.
+- [x] `@smoke` / `@regression` tags and npm scripts.
+- [x] Admin user management: form, search, delete, new-user login (AD-00, 02, 03, 04).
+- [x] `systemUser` fixture with ordered cleanup.
+- [ ] Remaining Admin scenarios: create user through the UI (AD-01), password rules (AD-05), job titles (AD-06).
 - [ ] Remaining PIM scenarios: duplicate ID, filters, login details at creation.
-- [ ] Admin user management tests.
 - [ ] Leave workflow tests, including a cross-user flow.
 - [ ] My Info profile tests.
 - [ ] Accessibility checks.
@@ -215,7 +228,7 @@ The workflow in `.github/workflows/playwright.yml` runs the suite on every push.
 - [ ] Allure results published from CI.
 - [ ] Stability evaluation over repeated runs.
 - [ ] Documentation: test plan, test case catalog, bug reports, architecture diagram.
-- [ ] Expand the suite to at least 30 automated tests (12 so far).
+- [ ] Expand the suite to at least 30 automated tests (17 so far).
 
 ## Test Automation Principles
 
@@ -230,8 +243,9 @@ The workflow in `.github/workflows/playwright.yml` runs the suite on every push.
 ## Known Limitations
 
 - **Shared public demo.** Data can be modified or reset by other users, and the site can be slow or unavailable. A failure on a single CI run does not always mean a code bug.
-- **Internal API.** `ApiClient` uses OrangeHRM's internal API (`/api/v2/pim/employees`), which is not a documented public contract and may change. It is used only for setup and cleanup.
+- **Internal API.** `ApiClient` uses OrangeHRM's internal API (`/api/v2/pim/employees`, `/api/v2/admin/users`), which is not a documented public contract and may change. It is used only for setup and cleanup.
 - **Best-effort cleanup.** Teardown ignores deletion errors so a cleanup problem never hides the real test result. Employees created by earlier runs, before cleanup existed, may remain on the demo (look for first names starting with `QA`).
+- **ESS role only.** Users created through the API use role id 2 (ESS). Other roles have not been verified.
 - **Browser coverage.** Chromium only for now.
 
 ## Application Under Test
