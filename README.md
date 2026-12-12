@@ -1,123 +1,105 @@
-# OrangeHRM E2E Test Automation
+# OrangeHRM E2E Test Automation (Ore2E)
 
-An end-to-end test automation project for [OrangeHRM](https://opensource-demo.orangehrmlive.com/), built with **Playwright**, **TypeScript**, and **Allure**.
+[![Playwright Tests](https://github.com/fakherneila/orangehrm-playwright-e2e/actions/workflows/playwright.yml/badge.svg)](https://github.com/fakherneila/orangehrm-playwright-e2e/actions/workflows/playwright.yml)
 
-The objective is to develop a maintainable and reliable automated testing framework that validates the main functionalities of an HR management application.
+An end-to-end test automation framework for [OrangeHRM](https://opensource-demo.orangehrmlive.com/), built with **Playwright**, **TypeScript**, and **Allure**.
 
-## Project Overview
-
-This project focuses on automating real user workflows on OrangeHRM, including authentication, employee management, administration, leave management, and personal information.
-
-The framework follows the **Page Object Model (POM)** design pattern to separate page interactions from test logic and make the test suite easier to maintain.
-
-The long-term objective is to build a comprehensive suite of at least 30 automated tests covering the main application modules.
+The goal is a maintainable, reusable and reliable framework, not a collection of independent scripts: Page Object Model, fixtures, unique test data, API-assisted setup and cleanup, session reuse, reporting and CI.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Playwright | Browser automation and E2E testing |
+| Playwright | Browser automation, E2E and API testing |
 | TypeScript | Type-safe test development |
 | Node.js | JavaScript runtime |
 | Allure | Test reporting and results visualization |
+| GitHub Actions | Continuous integration |
 | dotenv | Environment variable management |
-| Git & GitHub | Version control and project hosting |
 
 ## Project Structure
 
 ```text
 orangehrm-playwright-e2e/
 │
-├── .auth/                     # Local authentication state (ignored)
+├── .auth/                     # Saved admin session (git-ignored)
 ├── .github/
-│   └── workflows/             # CI/CD workflows (planned)
+│   └── workflows/
+│       └── playwright.yml     # CI pipeline
+│
+├── api/
+│   └── ApiClient.ts           # Create/delete employees through OrangeHRM's internal API
 │
 ├── fixtures/
-│   └── test.ts                # Custom Playwright fixtures
+│   └── test.ts                # Custom fixtures: page objects, api, employee (auto-cleanup)
 │
 ├── pages/
-│   └── LoginPage.ts           # Login page object
+│   ├── LoginPage.ts           # Login page object
+│   └── PimPage.ts             # PIM (employee) page object
 │
 ├── tests/
-│   ├── auth.setup.ts          # Admin authentication setup
-│   │
+│   ├── auth.setup.ts          # Logs in once and saves the session
 │   ├── login/
-│   │   └── login.spec.ts      # Authentication test scenarios
-│   │
-│   ├── pim/
-│   │   └── employee.spec.ts   # Employee management tests
-│   │
-│   ├── admin/
-│   │   └── user-management.spec.ts
-│   │
-│   ├── leave/
-│   │   └── leave-workflow.spec.ts
-│   │
-│   ├── my-info/
-│   │   └── profile.spec.ts
-│   │
-│   └── api/
-│       ├── ApiClient.ts
-│       └── employees.api.spec.ts
+│   │   └── login.spec.ts      # Authentication scenarios
+│   └── pim/
+│       └── employee.spec.ts   # Employee management scenarios
 │
-├── .env                       # Local credentials (ignored)
-├── .env.example               # Environment configuration template
-├── .gitignore
-├── package.json
-├── package-lock.json
+├── utils/
+│   └── dataFactory.ts         # Unique employee data generator
+│
+├── .env                       # Local credentials (git-ignored)
+├── .env.example               # Environment template
 ├── playwright.config.ts
+├── package.json
 └── README.md
 ```
 
-Some module test files and directories are currently placeholders for upcoming implementation.
+## Architecture
 
-## Current Progress
+| Layer | Responsibility |
+|---|---|
+| Tests (`tests/`) | Describe behavior and assertions |
+| Fixtures (`fixtures/`) | Provide page objects, the API client and pre-created data to tests, with automatic teardown |
+| Page objects (`pages/`) | Locators and user actions for one page or functional area |
+| API client (`api/`) | Fast data setup and cleanup, bypassing the UI. Never used for the feature under test |
+| Utils (`utils/`) | Test data generation |
+| Config | Browsers, timeouts, reporters and projects in `playwright.config.ts` |
 
-### 1. Project Foundation
+### Design decisions
 
-- Initialized the Playwright project with TypeScript.
-- Configured Chromium as the initial browser target.
-- Established the project directory structure.
-- Installed and configured Allure reporting.
-- Added environment variable management using dotenv.
-- Configured Playwright timeouts, workers, retries, traces, screenshots, and videos.
+- **Log in once.** A `setup` project authenticates as Admin and saves the session to `.auth/admin.json`. The `chromium` project depends on it.
+- **Unique data.** Every employee gets a generated first name (`QA` prefix plus a short unique id), so tests never depend on records that already exist on the shared demo.
+- **API setup, UI verification.** When an employee is only a precondition (for example PIM-04), the `employee` fixture creates it through the API and deletes it after the test. The UI is used only for the behavior under test.
+- **Save before navigating.** `addEmployee()` waits for the Personal Details page, so the employee is persisted before any follow-up navigation.
+- **Autocomplete handling.** The Employee Name suggestion text contains a double space, so suggestions are matched on the unique first name and rows on first name and last name separately.
+- **No fixed waits.** The suite relies on Playwright auto-waiting and web-first assertions. No `waitForTimeout`.
 
-### 2. Authentication
-
-Implemented the initial authentication workflow.
-
-- Created the `LoginPage` Page Object.
-- Implemented a dedicated Admin authentication setup.
-- Configured storage state to reuse the authenticated session.
-- Separated login tests from authenticated test execution.
-
-### 3. Implemented Test Scenarios
+## Implemented Test Scenarios
 
 | ID | Scenario | Status |
 |---|---|---|
-| LG-01 | Login with valid credentials | Passed |
-| LG-02 | Login with an invalid username | Passed |
-| LG-03 | Login with an invalid password | Passed |
-| LG-04 | Submit login form with empty fields | Passed |
+| LG-01 | Valid credentials reach the dashboard | Passed |
+| LG-02 | Invalid username is rejected | Passed |
+| LG-03 | Invalid password is rejected | Passed |
+| LG-04 | Empty fields show required errors | Passed |
+| PIM-01 | Add an employee with required fields | Passed |
+| PIM-03 | First name and last name are required | Passed |
+| PIM-04 | Search for a newly created employee | Passed |
 
-**Latest execution result: 5/5 tests passed**, including the authentication setup.
-
-The tests were executed using the Chromium project.
+**Latest local execution: 8/8 passed** (7 tests plus the authentication setup), on Chromium with 2 workers. The same suite passes in GitHub Actions.
 
 ## Getting Started
 
 ### Prerequisites
 
-Make sure the following tools are installed:
-
-- Node.js
-- npm
+- Node.js and npm
 - Git
+- Allure CLI (only for the Allure commands)
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/orangehrm-playwright-e2e.git
+git clone https://github.com/fakherneila/orangehrm-playwright-e2e.git
 cd orangehrm-playwright-e2e
 ```
 
@@ -129,13 +111,9 @@ npm install
 
 ### 3. Configure environment variables
 
-Create your local environment file:
-
 ```bash
 cp .env.example .env
 ```
-
-Configure the required values:
 
 ```env
 BASE_URL=https://opensource-demo.orangehrmlive.com
@@ -143,98 +121,111 @@ ADMIN_USER=Admin
 ADMIN_PASS=admin123
 ```
 
-Use valid credentials for the target OrangeHRM environment. Never commit your `.env` file.
+These are the public demo credentials. Never commit `.env`.
 
-GitHub Actions uses these public demo values when the corresponding repository secrets (`BASE_URL`, `ADMIN_USER`, and `ADMIN_PASS`) are not set. Configure those secrets to run the workflow against a different environment.
+GitHub Actions uses the same public demo values when the repository secrets (`BASE_URL`, `ADMIN_USER`, `ADMIN_PASS`) are not set. Configure those secrets to run the workflow against another environment.
 
-### 4. Install Playwright browsers
+### 4. Install the browser
 
 ```bash
 npx playwright install chromium
 ```
 
-### 5. Run the authentication setup
-
-```bash
-npx playwright test --project=setup
-```
-
-This authenticates the Admin account and generates the local storage state used by subsequent authenticated tests.
-
-### 6. Run the Chromium test suite
+### 5. Run the tests
 
 ```bash
 npx playwright test --project=chromium
 ```
 
-### 7. Generate and open the Allure report
+The `setup` project runs automatically first and saves the admin session.
+
+### 6. Reports
+
+Allure:
+
+```bash
+npm run report:serve
+```
+
+or generate, then open:
 
 ```bash
 npm run report:generate
 npm run report:open
 ```
 
-Alternatively, generate and serve the results directly:
+Playwright HTML report:
 
 ```bash
-npm run report:serve
+npx playwright show-report
 ```
+
+Open Allure reports through these commands rather than double-clicking `index.html`, because browsers restrict data loading on `file://`. If results from older runs show up, clear them first: `rm -rf allure-results allure-report`.
 
 ## Test Execution Commands
 
 | Command | Description |
 |---|---|
-| `npx playwright test` | Run the configured test suite |
-| `npx playwright test --project=setup` | Run authentication setup |
-| `npx playwright test --project=chromium` | Run Chromium tests |
-| `npx playwright test --headed` | Run tests with a visible browser |
-| `npx playwright test --ui` | Open Playwright UI mode |
+| `npx playwright test --project=chromium` | Run the full Chromium suite |
+| `npx playwright test tests/pim/employee.spec.ts --project=chromium` | Run the PIM tests |
+| `npx playwright test --project=chromium --grep "PIM-04" --workers=1` | Run a single test |
+| `npx playwright test --headed` | Run with a visible browser |
+| `npx playwright test --ui` | Open UI mode |
+| `npx playwright test --debug` | Step through with the Inspector |
 | `npx playwright show-report` | Open the Playwright HTML report |
-| `npm run report:generate` | Generate the Allure report |
-| `npm run report:open` | Open the generated Allure report |
+| `npm run report:serve` | Generate and serve the Allure report |
+
+## Continuous Integration
+
+The workflow in `.github/workflows/playwright.yml` runs the suite on every push. The latest runs are green.
 
 ## Roadmap
-
-The project will be developed incrementally, with a focus on test reliability, maintainability, and meaningful coverage.
 
 - [x] Initialize Playwright with TypeScript.
 - [x] Configure environment variables.
 - [x] Integrate Allure reporting.
-- [x] Implement the Page Object Model foundation.
-- [x] Configure Admin authentication and storage state.
-- [x] Implement and validate initial login scenarios.
-- [ ] Implement PIM employee management tests.
-- [ ] Implement Admin user management tests.
-- [ ] Implement Leave workflow tests.
-- [ ] Implement My Info profile tests.
-- [ ] Develop reusable API testing utilities.
-- [ ] Add employee API test scenarios.
-- [ ] Introduce accessibility testing.
-- [ ] Improve test data generation and cleanup.
-- [ ] Add CI/CD execution with GitHub Actions.
-- [ ] Complete test documentation and architecture diagrams.
+- [x] Page Object Model foundation.
+- [x] Admin authentication and storage state.
+- [x] Login scenarios (LG-01 to LG-04).
+- [x] Unique test data generation.
+- [x] GitHub Actions workflow running the suite.
+- [x] API client and `employee` fixture with automatic cleanup.
+- [x] PIM add, validation and search (PIM-01, PIM-03, PIM-04).
+- [ ] Remaining PIM scenarios: edit (PIM-05), delete (PIM-06), duplicate ID, filters.
+- [ ] Admin user management tests.
+- [ ] Leave workflow tests, including a cross-user flow.
+- [ ] My Info profile tests.
+- [ ] API tests (list, create, unauthenticated request).
+- [ ] Accessibility checks.
+- [ ] `@smoke` / `@regression` tags and npm scripts.
+- [ ] Linting and formatting (ESLint, Prettier).
+- [ ] Allure results published from CI.
+- [ ] Stability evaluation over repeated runs.
+- [ ] Documentation: test plan, test case catalog, bug reports, architecture diagram.
 - [ ] Expand the suite to at least 30 automated tests.
-- [ ] Evaluate stability and execution performance across repeated runs.
 
 ## Test Automation Principles
 
-The framework follows a set of principles to keep the test suite reliable:
+- **Maintainability:** page interactions live in page objects, not in specs.
+- **Independence:** each test creates its own data and can run alone.
+- **Reliability:** auto-waiting and explicit assertions instead of fixed delays.
+- **Reusability:** shared fixtures and utilities.
+- **Data isolation:** unique data per test, removed after use when possible.
+- **Security:** credentials and authentication state stay out of version control.
+- **Reporting:** Allure results to make failures easy to analyze.
 
-- **Maintainability:** Use Page Object Model to centralize page interactions.
-- **Independence:** Tests should be executable without depending on the execution order of other tests.
-- **Reliability:** Prefer Playwright's auto-waiting and explicit assertions over fixed delays.
-- **Reusability:** Use fixtures and shared utilities where appropriate.
-- **Data isolation:** Generate unique test data and clean up created records when possible.
-- **Security:** Keep credentials and authentication state outside version control.
-- **Reporting:** Use Allure to make execution results easier to analyze.
+## Known Limitations
+
+- **Shared public demo.** Data can be modified or reset by other users, and the site can be slow or unavailable. A failure on a single CI run does not always mean a code bug.
+- **Internal API.** `ApiClient` uses OrangeHRM's internal API (`/api/v2/pim/employees`), which is not a documented public contract and may change. It is used only for setup and cleanup.
+- **Best-effort cleanup.** Teardown ignores deletion errors so a cleanup problem never hides the real test result. Employees created by earlier runs, before cleanup existed, may remain on the demo (look for first names starting with `QA`).
+- **Browser coverage.** Chromium only for now.
 
 ## Application Under Test
 
 **OrangeHRM – Open Source HR Management Software**
 
 https://opensource-demo.orangehrmlive.com/
-
-The application is a public demonstration environment. Its data may be shared, modified, or reset, so tests should avoid depending on a specific initial database state.
 
 ## Author
 
