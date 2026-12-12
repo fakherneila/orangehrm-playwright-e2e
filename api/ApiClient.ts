@@ -5,6 +5,13 @@ export interface CreatedEmployee extends EmployeeData {
   empNumber: number;
 }
 
+export interface CreatedUser {
+  id: number;
+  username: string;
+  password: string;
+  empNumber: number;
+}
+
 export class ApiClient {
   constructor(private readonly request: APIRequestContext) {}
 
@@ -36,6 +43,32 @@ export class ApiClient {
     expect(
       res.ok(),
       `delete employees via API (status ${res.status()})`,
+    ).toBeTruthy();
+  }
+
+  // userRoleId : 2 = ESS (confirmé par le probe). Le rôle Admin n'a pas été vérifié.
+  async createUser(empNumber: number, enabled = true): Promise<CreatedUser> {
+    const username = `qa${Date.now().toString(36)}${Math.floor(Math.random() * 100)}`;
+    const password = "Qa@12345678";
+    const res = await this.request.post("/web/index.php/api/v2/admin/users", {
+      data: { username, password, status: enabled, userRoleId: 2, empNumber },
+    });
+    expect(
+      res.ok(),
+      `create user via API (status ${res.status()})`,
+    ).toBeTruthy();
+
+    const body = await res.json();
+    return { id: body.data.id, username, password, empNumber };
+  }
+
+  async deleteUsers(ids: number[]) {
+    const res = await this.request.delete("/web/index.php/api/v2/admin/users", {
+      data: { ids },
+    });
+    expect(
+      res.ok(),
+      `delete users via API (status ${res.status()})`,
     ).toBeTruthy();
   }
 }

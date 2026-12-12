@@ -1,14 +1,17 @@
 import { test as base, expect } from "@playwright/test";
 import { LoginPage } from "../pages/LoginPage";
 import { PimPage } from "../pages/PimPage";
-import { ApiClient, CreatedEmployee } from "../api/ApiClient";
+import { AdminPage } from "../pages/AdminPage";
+import { ApiClient, CreatedEmployee, CreatedUser } from "../api/ApiClient";
 import { buildEmployee } from "../utils/dataFactory";
 
 type Fixtures = {
   loginPage: LoginPage;
   pimPage: PimPage;
+  adminPage: AdminPage;
   api: ApiClient;
   employee: CreatedEmployee; // créé avant le test, supprimé après
+  systemUser: CreatedUser; // employé + utilisateur ESS, supprimés après
 };
 
 export const test = base.extend<Fixtures>({
@@ -20,6 +23,10 @@ export const test = base.extend<Fixtures>({
     await use(new PimPage(page));
   },
 
+  adminPage: async ({ page }, use) => {
+    await use(new AdminPage(page));
+  },
+
   api: async ({ request }, use) => {
     await use(new ApiClient(request));
   },
@@ -27,8 +34,15 @@ export const test = base.extend<Fixtures>({
   employee: async ({ api }, use) => {
     const created = await api.createEmployee(buildEmployee());
     await use(created);
-    // Le test a pu supprimer l'employé lui-même : on ne fait pas échouer le nettoyage
     await api.deleteEmployees([created.empNumber]).catch(() => {});
+  },
+
+  systemUser: async ({ api }, use) => {
+    const emp = await api.createEmployee(buildEmployee());
+    const user = await api.createUser(emp.empNumber);
+    await use(user);
+    await api.deleteUsers([user.id]).catch(() => {});
+    await api.deleteEmployees([emp.empNumber]).catch(() => {});
   },
 });
 
