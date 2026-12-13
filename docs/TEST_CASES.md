@@ -1,91 +1,105 @@
-
 # OrangeHRM — Test Case Catalog
 
-Priority:
-- P1: Critical
-- P2: Important
-- P3: Optional
+Last updated: 13 December 2026. **21 of 30** target tests automated.
 
-Types:
-- S: Smoke
-- R: Regression
-- N: Negative
-- V: Validation
-- X: Cross-user workflow
+Priority: P1 = critical, P2 = important, P3 = optional.
+Types: S = smoke, R = regression, N = negative, V = validation, X = cross-user workflow.
+Status: Automated, Planned.
 
 ## 1. Login and Session
 
-| ID | Scenario | Type | Priority |
-|---|---|---|---|
-| LG-01 | Valid credentials open dashboard | S | P1 |
-| LG-02 | Invalid username shows error | N | P1 |
-| LG-03 | Invalid password shows error | N | P1 |
-| LG-04 | Empty credentials show validation | V | P1 |
-| LG-05 | Password field masks characters | R | P3 |
-| LG-06 | Logout redirects to login | R | P1 |
-| LG-07 | Forgot password opens reset page | R | P3 |
-| LG-08 | Session survives page reload | R | P2 |
+| ID | Scenario | Type | Pri | Tag | Status |
+|---|---|---|---|---|---|
+| LG-01 | Valid credentials open the dashboard | S | P1 | @smoke | Automated |
+| LG-02 | Invalid username shows an error | N | P1 | @regression | Automated |
+| LG-03 | Invalid password shows an error | N | P1 | @regression | Automated |
+| LG-04 | Empty credentials show required errors | V | P1 | @regression | Automated |
+| LG-05 | Password field masks characters | R | P3 | | Planned |
+| LG-06 | Logout redirects to login, protected URL redirects back | R | P1 | | Planned |
+| LG-07 | Forgot password opens the reset page | R | P3 | | Planned |
+| LG-08 | Session survives a page reload | R | P2 | | Planned |
 
 ## 2. Navigation and Dashboard
 
-| ID | Scenario | Type | Priority |
-|---|---|---|---|
-| NV-01 | Admin sees expected modules | S | P2 |
-| NV-02 | Menu items open correct pages | R | P2 |
-| NV-03 | Sidebar search filters menu | R | P3 |
+| ID | Scenario | Type | Pri | Tag | Status |
+|---|---|---|---|---|---|
+| NV-01 | Admin sees the main modules in the sidebar | S | P2 | @smoke | Automated |
+| NV-02 | Menu items open the correct pages | R | P2 | | Planned |
+| NV-03 | Sidebar search filters the menu | R | P3 | | Planned |
 
 ## 3. PIM — Employees
 
-| ID | Scenario | Type | Priority |
-|---|---|---|---|
-| PIM-01 | Add employee with required fields | S | P1 |
-| PIM-02 | Add employee with login details | R | P2 |
-| PIM-03 | First and last name are required | V | P1 |
-| PIM-04 | Search finds newly created employee | R | P1 |
-| PIM-05 | Edited details persist after reload | R | P1 |
-| PIM-06 | Deleted employee disappears from list | R | P1 |
-| PIM-07 | Duplicate employee ID is rejected | N | P2 |
-| PIM-08 | Filter employees by status or job title | R | P3 |
+| ID | Scenario | Type | Pri | Tag | Status |
+|---|---|---|---|---|---|
+| PIM-01 | Add an employee with required fields | S | P1 | @smoke | Automated |
+| PIM-02 | Add an employee with login details | R | P2 | | Planned |
+| PIM-03 | First and last name are required | V | P1 | @regression | Automated |
+| PIM-04 | Search finds a newly created employee | R | P1 | @regression | Automated |
+| PIM-05 | Edited middle name persists after reload | R | P1 | @regression | Automated |
+| PIM-06 | Deleted employee disappears from the list | R | P1 | @regression | Automated |
+| PIM-07 | Duplicate employee ID is rejected (API level) | N | P2 | @regression | Automated |
+| PIM-08 | Filter employees by status or job title | R | P3 | | Planned |
 
 ## 4. Admin — System Users
 
-| ID | Scenario | Type | Priority |
-|---|---|---|---|
-| AD-01 | Create system user with ESS role | R | P1 |
-| AD-02 | Search system user by username | R | P2 |
-| AD-03 | Disabled user cannot log in | X | P1 |
-| AD-04 | Delete system user | R | P2 |
-| AD-05 | Password rules are enforced | V | P2 |
-| AD-06 | Create, edit and delete job title | R | P3 |
+| ID | Scenario | Type | Pri | Tag | Status |
+|---|---|---|---|---|---|
+| AD-00 | Add User form shows its main controls | S | P2 | @smoke | Automated |
+| AD-01 | Create a system user with the ESS role through the UI | R | P1 | | Planned |
+| AD-02 | Search a system user by username | R | P2 | @regression | Automated |
+| AD-03 | A new ESS user can log in | X | P1 | @regression | Automated |
+| AD-04 | Delete a system user | R | P2 | @regression | Automated |
+| AD-05 | Password rules are enforced | V | P2 | | Planned |
+| AD-06 | Create, edit and delete a job title | R | P3 | | Planned |
+| AD-07 | A disabled user cannot log in | X | P1 | | Planned |
 
 ## 5. Leave
 
-| ID | Scenario | Type | Priority |
-|---|---|---|---|
-| LV-01 | Admin adds leave entitlement | R | P1 |
-| LV-02 | Employee applies for leave | X | P1 |
-| LV-03 | Admin approves leave request | X | P1 |
-| LV-04 | Employee cancels leave request | R | P2 |
-| LV-05 | Applying beyond balance is rejected | N | P2 |
-| LV-06 | Filter leave requests | R | P3 |
+| ID | Scenario | Type | Pri | Tag | Status |
+|---|---|---|---|---|---|
+| LV-01 | Admin adds a leave entitlement | R | P1 | | Planned |
+| LV-02 | Employee applies for leave and sees it as pending | X | P1 | | Planned |
+| LV-03 | Admin approves the request, employee sees it as scheduled | X | P1 | | Planned |
+| LV-04 | Employee cancels a leave request | R | P2 | | Planned |
+| LV-05 | Applying beyond the balance is rejected | N | P2 | | Planned |
+| LV-06 | Filter leave requests by date and status | R | P3 | | Planned |
 
 ## 6. My Info
 
-| ID | Scenario | Type | Priority |
-|---|---|---|---|
-| MI-01 | Employee edits contact details | R | P2 |
-| MI-02 | Employee uploads profile picture | R | P3 |
+| ID | Scenario | Type | Pri | Tag | Status |
+|---|---|---|---|---|---|
+| MI-01 | ESS user edits own contact details and they persist | R | P2 | @regression | Automated |
+| MI-02 | Employee uploads a profile picture | R | P3 | | Planned |
 
 ## 7. API
 
-| ID | Scenario | Type | Priority |
-|---|---|---|---|
-| API-01 | List employees returns expected response | S | P1 |
-| API-02 | API-created employee appears in UI | R | P1 |
-| API-03 | Unauthenticated API request is rejected | N | P2 |
+| ID | Scenario | Type | Pri | Tag | Status |
+|---|---|---|---|---|---|
+| API-01 | Listing employees returns 200 and a data array | S | P1 | @smoke | Automated |
+| API-02 | Creating an employee returns an empNumber | R | P1 | @regression | Automated |
+| API-03 | Unauthenticated request is rejected | N | P2 | @regression | Automated |
+| API-04 | A created employee appears in the filtered list | R | P1 | @regression | Automated |
+| API-05 | An API-created employee appears in the UI | R | P2 | | Planned |
 
 ## 8. Accessibility
 
-| ID | Scenario | Type | Priority |
-|---|---|---|---|
-| A11Y-01 | No critical accessibility violations on login and dashboard | R | P3 |
+| ID | Scenario | Type | Pri | Tag | Status |
+|---|---|---|---|---|---|
+| A11Y-01 | No new critical violations on the dashboard (BUG-001 excluded) | R | P3 | @regression | Automated |
+| A11Y-02 | No critical violations on the login page | R | P3 | | Planned |
+
+## Summary
+
+| Module | Automated | Planned |
+|---|---|---|
+| Login | 4 | 4 |
+| Navigation | 1 | 2 |
+| PIM | 6 | 2 |
+| Admin | 4 | 4 |
+| Leave | 0 | 6 |
+| My Info | 1 | 1 |
+| API | 4 | 1 |
+| Accessibility | 1 | 1 |
+| **Total** | **21** | **21** |
+
+The Playwright run reports 22 entries: these 21 tests plus the authentication setup project.

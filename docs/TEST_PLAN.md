@@ -1,44 +1,40 @@
-
 # OrangeHRM — End-to-End Test Plan
+
+Last updated: 13 December 2026.
 
 ## 1. Project Overview
 
-This project aims to build a maintainable End-to-End test automation
-framework for OrangeHRM using Playwright and TypeScript.
-
-The framework will validate important HR management workflows
-through automated browser tests.
+Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, built with Playwright and TypeScript. It validates important HR management workflows through automated browser and API tests.
 
 ## 2. Objectives
 
 - Validate critical application functionality.
 - Detect regressions.
 - Verify form validations and error handling.
-- Validate user permissions and authentication.
-- Generate professional Allure test reports.
-- Execute automated tests through GitHub Actions.
+- Validate authentication and cross-user behavior.
+- Generate Allure test reports.
+- Execute the suite automatically through GitHub Actions.
 
 ## 3. Application Under Test
 
-- Application: OrangeHRM Open Source Demo
+- Application: OrangeHRM open-source demo (5.x web UI)
 - URL: https://opensource-demo.orangehrmlive.com
-- Automation: Playwright
-- Language: TypeScript
-- Test reporting: Allure
+- Automation: Playwright with TypeScript
+- Reporting: Allure and the Playwright HTML report
 
 ## 4. Scope
 
-### In Scope
+### In scope
 
-- Login and logout
+- Login and session behavior
 - Employee management (PIM)
-- Admin user management
-- Leave management
+- Admin system user management
+- Leave management (planned)
 - My Info
-- Internal API checks for test setup
-- Basic accessibility checks
+- Internal API calls used for test setup, plus API checks
+- Basic accessibility checks (axe-core)
 
-### Out of Scope
+### Out of scope
 
 - Load and performance testing on the public demo
 - Security penetration testing
@@ -48,51 +44,82 @@ through automated browser tests.
 
 ## 5. Test Approach
 
-- Functional testing
-- Positive and negative testing
-- Boundary and field validation
-- Regression testing
-- Cross-user workflow testing
-- API testing
-- Basic accessibility testing
+- Manual exploration first, then automation.
+- Functional, positive, negative and validation testing.
+- Regression testing, tagged `@smoke` and `@regression`.
+- Cross-user workflows using a second browser context.
+- API-assisted setup: data is created and deleted through the internal API, and behavior is verified through the UI.
+- Basic accessibility scanning.
 
 ## 6. Test Environment
 
-- Operating System: Linux
-- Browser: Chromium initially
-- Additional browsers: Firefox and WebKit later
-- Framework: Playwright + TypeScript
-- Reports: Allure
+| Item | Value |
+|---|---|
+| Operating system | CachyOS (Arch Linux based) |
+| Node.js / Playwright | Node.js and Playwright as listed in `package.json` |
+| Browser | Chromium (Firefox and WebKit planned) |
+| Workers | 2, to stay polite on the shared demo |
+| CI | GitHub Actions, on every push |
 
-## 7. Entry Criteria
+## 7. Test Data Strategy
 
-- OrangeHRM demo is accessible.
-- Valid test credentials are available.
-- Playwright environment is configured.
-- Test scenarios are documented.
+- Every employee is generated with a `QA` prefix and a short unique id.
+- System user names are generated per test.
+- Tests create their own data through the API and delete it afterwards.
+- Cleanup is best effort, so a teardown problem never hides the real test result.
+- Shared accounts (the demo `Admin`) are never modified.
 
-## 8. Exit Criteria
+## 8. Entry Criteria
 
-- At least 30 automated tests.
-- Target pass rate of 95% or higher over 10 CI runs.
-- No unexplained flaky tests.
-- Smoke tests execute in under 3 minutes.
-- Full suite executes in under 15 minutes.
-- Documentation and CI pipeline are complete.
+- The OrangeHRM demo is accessible.
+- Valid demo credentials are available in `.env` or CI variables.
+- The Playwright environment is configured.
+- Test scenarios are documented in `TEST_CASES.md`.
 
-## 9. Risks
+## 9. Exit Criteria and Current Status
 
-- Public demo downtime.
-- Shared application data.
-- Application changes affecting locators.
-- Slow responses and temporary network failures.
-- Periodic demo database resets.
+| Criterion | Target | Status (13 Dec 2026) |
+|---|---|---|
+| Automated tests | 30 or more | 21 |
+| Pass rate | 95% or higher over 10 CI runs | Not yet measured |
+| Flaky tests | None unexplained | One race condition found and fixed (MI-01), stable over 3 repeated runs |
+| Smoke suite | Under 3 minutes | Not re-measured with the current smoke set |
+| Full suite | Under 15 minutes | About 1.5 minutes locally (21 tests, 2 workers) |
+| No hard sleeps | Zero `waitForTimeout` | Met |
+| Documentation | Plan, catalog, bug reports, README | In place, to be kept up to date |
 
-## 10. Reporting
+## 10. Risks
 
-Allure will be used to display:
-- Passed tests
-- Failed tests
-- Skipped tests
-- Execution details
-- Failure attachments and evidence
+| Risk | Mitigation |
+|---|---|
+| Public demo downtime or slowness | Retry a failed CI run once before concluding it is a code bug |
+| Shared data, changed by other users | Unique data per test, never rely on existing records |
+| Periodic demo database resets | Each test creates what it needs |
+| Locator changes in new UI versions | Semantic locators, page objects, labels located through their input group |
+| Internal API is not a public contract | Used only for setup and cleanup, confirmed with real calls |
+| Leftover `QA` records after failed cleanup | Naming prefix makes them easy to find and remove |
+
+## 11. Defects
+
+| ID | Summary | Severity |
+|---|---|---|
+| BUG-001 | Sidebar collapse button has no accessible name | Major (axe: critical) |
+
+Details are in `BUG_REPORTS.md`. The automated test A11Y-01 excludes this known issue and fails on any other critical violation.
+
+## 12. Deliverables and Schedule
+
+| Phase | Content | Status |
+|---|---|---|
+| Foundation | Setup, config, storage state, fixtures | Done |
+| Core suites | Login and PIM | Done |
+| Admin and My Info | Users, cross-user login, contact details | Done |
+| Data and API layer | `ApiClient`, `employee` and `systemUser` fixtures, API tests | Done |
+| Quality | Tags, a11y check, lint, stability runs | In progress |
+| Leave workflow | Entitlement, apply, approve, cancel | Planned |
+| CI and reporting | Allure published from CI, Firefox run | Planned |
+| Documentation | Architecture diagram, more bug reports | In progress |
+
+## 13. Reporting
+
+Allure and the Playwright HTML report show passed and failed tests, durations, error messages, screenshots, videos and traces on failure.
