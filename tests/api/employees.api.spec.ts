@@ -29,6 +29,28 @@ test.describe("API - Employees", () => {
     },
   );
 
+  test(
+    "API-04: Created employee appears in the list",
+    { tag: "@regression" },
+    async ({ api, request }) => {
+      const created = await api.createEmployee(buildEmployee());
+      try {
+        const res = await request.get(
+          `/web/index.php/api/v2/pim/employees?nameOrId=${encodeURIComponent(created.firstName)}&includeEmployees=onlyCurrent`,
+        );
+        expect(res.status()).toBe(200);
+
+        const body = await res.json();
+        const empNumbers = body.data.map(
+          (e: { empNumber: number }) => e.empNumber,
+        );
+        expect(empNumbers).toContain(created.empNumber);
+      } finally {
+        await api.deleteEmployees([created.empNumber]).catch(() => {});
+      }
+    },
+  );
+
   test.describe("unauthenticated", () => {
     test.use({ storageState: { cookies: [], origins: [] } });
 

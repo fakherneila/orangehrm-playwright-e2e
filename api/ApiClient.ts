@@ -71,4 +71,17 @@ export class ApiClient {
       `delete users via API (status ${res.status()})`,
     ).toBeTruthy();
   }
+  // Retourne la réponse brute, sans assertion : sert aux tests négatifs
+  async createEmployeeRaw(employee: EmployeeData, employeeId: string) {
+    return this.request.post("/web/index.php/api/v2/pim/employees", {
+      data: {
+        firstName: employee.firstName,
+        middleName: "",
+        lastName: employee.lastName,
+        empPicture: null,
+        employeeId,
+      },
+    });
+  }
+  
 }
