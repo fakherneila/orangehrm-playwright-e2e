@@ -4,6 +4,7 @@ import { PimPage } from "../pages/PimPage";
 import { AdminPage } from "../pages/AdminPage";
 import { ApiClient, CreatedEmployee, CreatedUser } from "../api/ApiClient";
 import { buildEmployee } from "../utils/dataFactory";
+import { MyInfoPage } from "../pages/MyInfoPage";
 
 type Fixtures = {
   loginPage: LoginPage;
@@ -12,6 +13,7 @@ type Fixtures = {
   api: ApiClient;
   employee: CreatedEmployee; // créé avant le test, supprimé après
   systemUser: CreatedUser; // employé + utilisateur ESS, supprimés après
+  myInfoPage: MyInfoPage;
 };
 
 export const test = base.extend<Fixtures>({
@@ -44,6 +46,10 @@ export const test = base.extend<Fixtures>({
     await api.deleteUsers([user.id]).catch(() => {});
     await api.deleteEmployees([emp.empNumber]).catch(() => {});
   },
+  myInfoPage: async ({ page }, use) => {
+    await use(new MyInfoPage(page));
+  },
+  
 });
 
 export { expect };
