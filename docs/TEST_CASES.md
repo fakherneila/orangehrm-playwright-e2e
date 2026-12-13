@@ -92,14 +92,14 @@ Status: Automated, Planned.
 
 | Module | Automated | Planned |
 |---|---|---|
-| Login | 4 | 4 |
-| Navigation | 1 | 2 |
+| Login | 6 | 2 |
+| Navigation | 5 | 1 |
 | PIM | 6 | 2 |
 | Admin | 4 | 4 |
 | Leave | 0 | 6 |
 | My Info | 1 | 1 |
 | API | 4 | 1 |
-| Accessibility | 1 | 1 |
-| **Total** | **21** | **21** |
+| Accessibility | 2 | 0 |
+| **Total** | **28** | **17** |
 
 The Playwright run reports 22 entries: these 21 tests plus the authentication setup project.

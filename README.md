@@ -6,6 +6,8 @@ An end-to-end test automation framework for [OrangeHRM](https://opensource-demo.
 
 The goal is a maintainable, reusable and reliable framework, not a collection of independent scripts: Page Object Model, fixtures, unique test data, API-assisted setup and cleanup, session reuse, reporting and CI.
 
+**Live Allure report:** [fakherneila.github.io/orangehrm-playwright-e2e](https://fakherneila.github.io/orangehrm-playwright-e2e/)
+
 ## Technology Stack
 
 | Technology | Purpose |
@@ -16,6 +18,7 @@ The goal is a maintainable, reusable and reliable framework, not a collection of
 | Allure | Test reporting and results visualization |
 | axe-core | Accessibility scanning |
 | GitHub Actions | Continuous integration |
+| GitHub Pages | Hosting of the Allure report |
 | dotenv | Environment variable management |
 
 ## Project Structure
@@ -26,7 +29,7 @@ orangehrm-playwright-e2e/
 ├── .auth/                     # Saved admin session (git-ignored)
 ├── .github/
 │   └── workflows/
-│       └── playwright.yml     # CI pipeline
+│       └── playwright.yml     # CI pipeline + Allure report publishing
 │
 ├── api/
 │   └── ApiClient.ts           # Employees and system users through OrangeHRM's internal API
@@ -47,14 +50,19 @@ orangehrm-playwright-e2e/
 │
 ├── tests/
 │   ├── auth.setup.ts          # Logs in once and saves the session
-│   ├── login/login.spec.ts
+│   ├── login/
+│   │   ├── login.spec.ts
+│   │   └── session.spec.ts    # Logout and session reload
+│   ├── navigation/menu.spec.ts
 │   ├── pim/
 │   │   ├── employee.spec.ts
 │   │   └── employee-negative.spec.ts
 │   ├── admin/user-management.spec.ts
 │   ├── my-info/profile.spec.ts
 │   ├── api/employees.api.spec.ts
-│   └── a11y/accessibility.spec.ts
+│   └── a11y/
+│       ├── accessibility.spec.ts
+│       └── login-accessibility.spec.ts
 │
 ├── utils/
 │   └── dataFactory.ts         # Unique employee data generator
@@ -83,7 +91,7 @@ orangehrm-playwright-e2e/
 - **Unique data.** Every employee gets a generated first name (`QA` prefix plus a short unique id), so tests never depend on records that already exist on the shared demo.
 - **API setup, UI verification.** When data is only a precondition, the `employee` and `systemUser` fixtures create it through the API and delete it after the test.
 - **Ordered teardown.** The `systemUser` fixture deletes the user before its employee.
-- **Cross-user checks.** AD-03 and MI-01 open a second browser context without the admin session and log in as a freshly created ESS user. MI-01 edits that user's own data, so the shared Admin account is never modified.
+- **Cross-user checks.** AD-03, MI-01, LG-06 and LG-08 open a second browser context without the admin session and log in as a freshly created ESS user. This keeps the shared Admin account and its saved session untouched, so logout and contact-detail edits never disturb parallel tests.
 - **Save before navigating.** `addEmployee()` waits for the Personal Details page, so the employee is persisted before any follow-up navigation.
 - **Hydration-aware forms.** OrangeHRM renders headers before forms are filled. Page objects wait for the data response (`gotoContactDetails()`) or the real field values (`gotoDetails()`) before editing. Without this, MI-01 was flaky: the late response overwrote the typed value.
 - **Autocomplete handling.** The Employee Name suggestion text contains a double space, so suggestions are matched on the unique first name and rows on first name and last name separately.
@@ -100,6 +108,10 @@ orangehrm-playwright-e2e/
 | LG-02 | Invalid username is rejected | @regression |
 | LG-03 | Invalid password is rejected | @regression |
 | LG-04 | Empty fields show required errors | @regression |
+| LG-06 | Logout returns to login and protects the dashboard | @regression |
+| LG-08 | Session survives a page reload | @regression |
+| NV-01 | Sidebar shows the main modules for Admin | @smoke |
+| NV-02 | Admin, PIM, Leave and Directory menus open the right page (4 tests) | @regression |
 | PIM-01 | Add an employee with required fields | @smoke |
 | PIM-03 | First name and last name are required | @regression |
 | PIM-04 | Search for a newly created employee | @regression |
@@ -110,15 +122,15 @@ orangehrm-playwright-e2e/
 | AD-02 | Search a system user by username | @regression |
 | AD-03 | A new ESS user can log in | @regression |
 | AD-04 | Delete a system user | @regression |
-| NV-01 | Sidebar shows the main modules for Admin | @smoke |
 | MI-01 | ESS user edits own contact details and they persist | @regression |
 | API-01 | Listing employees returns 200 and a data array | @smoke |
 | API-02 | Creating an employee returns an empNumber | @regression |
 | API-03 | Unauthenticated request is rejected | @regression |
 | API-04 | Created employee appears in the list | @regression |
 | A11Y-01 | Dashboard has no new critical accessibility violations | @regression |
+| A11Y-02 | Login page has no critical accessibility violations | @regression |
 
-**21 automated tests** (the Playwright run shows 22 entries, including the authentication setup). Latest local run: 22 passed in about 1.5 minutes on Chromium with 2 workers. The full catalog, including planned scenarios, is in [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
+**28 automated tests** (the Playwright run lists 29 entries, including the authentication setup). The full catalog, including planned scenarios, is in [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
 
 ## Documentation
 
@@ -211,7 +223,9 @@ Open Allure reports through these commands rather than double-clicking `index.ht
 | `npx playwright test tests/admin --project=chromium` | Run the Admin tests |
 | `npx playwright test tests/api --project=chromium` | Run the API tests |
 | `npx playwright test tests/my-info --project=chromium` | Run the My Info tests |
-| `npx playwright test tests/a11y --project=chromium` | Run the accessibility test |
+| `npx playwright test tests/login --project=chromium` | Run the login and session tests |
+| `npx playwright test tests/navigation --project=chromium` | Run the navigation tests |
+| `npx playwright test tests/a11y --project=chromium` | Run the accessibility tests |
 | `npx playwright test --project=chromium --grep "PIM-04" --workers=1` | Run a single test |
 | `npx playwright test --repeat-each=3` | Repeat tests to expose flakiness |
 | `npx playwright test --headed` | Run with a visible browser |
@@ -222,7 +236,11 @@ Open Allure reports through these commands rather than double-clicking `index.ht
 
 ## Continuous Integration
 
-The workflow in `.github/workflows/playwright.yml` runs the suite on every push.
+The workflow in `.github/workflows/playwright.yml` runs the suite on every push and pull request. On `main`, it also generates the Allure report and publishes it to GitHub Pages, even when tests fail.
+
+**Latest Allure report:** [fakherneila.github.io/orangehrm-playwright-e2e](https://fakherneila.github.io/orangehrm-playwright-e2e/)
+
+Playwright and raw Allure results are also uploaded as workflow artifacts.
 
 ## Roadmap
 
@@ -230,25 +248,26 @@ The workflow in `.github/workflows/playwright.yml` runs the suite on every push.
 - [x] Page Object Model, Admin authentication and storage state.
 - [x] Unique test data generation.
 - [x] GitHub Actions workflow running the suite.
+- [x] Allure report generated in CI and published to GitHub Pages.
 - [x] API client with `employee` and `systemUser` fixtures and automatic cleanup.
-- [x] Login scenarios (LG-01 to LG-04).
+- [x] Login, logout and session scenarios (LG-01 to LG-04, LG-06, LG-08).
+- [x] Navigation (NV-01, NV-02).
 - [x] PIM add, validation, search, edit, delete, duplicate ID.
 - [x] Admin: form, search, delete, new-user login.
 - [x] My Info contact details (MI-01).
 - [x] API tests (API-01 to API-04).
 - [x] `@smoke` / `@regression` tags and npm scripts.
-- [x] Accessibility check with a documented defect (BUG-001).
+- [x] Accessibility checks on dashboard and login, with a documented defect (BUG-001).
 - [x] Test plan, test case catalog and bug report.
 - [ ] Leave workflow tests, including a cross-user flow.
 - [ ] Remaining Admin scenarios: create user through the UI (AD-01), password rules (AD-05), job titles (AD-06), disabled user (AD-07).
-- [ ] Remaining Login, Navigation and PIM scenarios (LG-05 to LG-08, NV-02, NV-03, PIM-02, PIM-08).
+- [ ] Remaining scenarios: LG-05, LG-07, NV-03, PIM-02, PIM-08, API-05.
 - [ ] Profile picture upload (MI-02).
-- [ ] Allure results published from CI.
 - [ ] Firefox run.
 - [ ] Linting and formatting (ESLint, Prettier).
 - [ ] Stability evaluation over 10 runs.
 - [ ] Architecture diagram.
-- [ ] Expand the suite to at least 30 automated tests (21 so far).
+- [ ] Expand the suite to at least 30 automated tests (28 so far).
 
 ## Test Automation Principles
 
@@ -267,6 +286,7 @@ The workflow in `.github/workflows/playwright.yml` runs the suite on every push.
 - **Best-effort cleanup.** Teardown ignores deletion errors so a cleanup problem never hides the real test result. Employees created before cleanup existed may remain on the demo (first names starting with `QA`).
 - **ESS role only.** Users created through the API use role id 2 (ESS). Other roles have not been verified.
 - **Known accessibility defect.** BUG-001 (sidebar collapse button without an accessible name) is excluded from A11Y-01 on purpose.
+- **GitHub Pages deployment.** The first deployment timed out on GitHub's side; a re-run succeeded.
 - **Browser coverage.** Chromium only for now.
 
 ## Application Under Test
