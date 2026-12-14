@@ -52,6 +52,7 @@ orangehrm-playwright-e2e/
 │   ├── auth.setup.ts          # Logs in once and saves the session
 │   ├── login/
 │   │   ├── login.spec.ts
+│   │   ├── login-ui.spec.ts   # Password masking, forgot-password  link
 │   │   └── session.spec.ts    # Logout and session reload
 │   ├── navigation/menu.spec.ts
 │   ├── pim/
