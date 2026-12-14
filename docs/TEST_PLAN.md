@@ -1,6 +1,6 @@
 # OrangeHRM — End-to-End Test Plan
 
-Last updated: 13 December 2026.
+Last updated: 14 December 2026.
 
 ## 1. Project Overview
 
@@ -78,13 +78,13 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 
 ## 9. Exit Criteria and Current Status
 
-| Criterion | Target | Status (13 Dec 2026) |
+| Criterion | Target | Status (14 Dec 2026) |
 |---|---|---|
-| Automated tests | 30 or more | 21 |
+| Automated tests | 30 or more | 30 |
 | Pass rate | 95% or higher over 10 CI runs | Not yet measured |
 | Flaky tests | None unexplained | One race condition found and fixed (MI-01), stable over 3 repeated runs |
 | Smoke suite | Under 3 minutes | Not re-measured with the current smoke set |
-| Full suite | Under 15 minutes | About 1.5 minutes locally (21 tests, 2 workers) |
+| Full suite | Under 15 minutes | Not re-measured since 21 tests (about 1.5 minutes locally, 2 workers) |
 | No hard sleeps | Zero `waitForTimeout` | Met |
 | Documentation | Plan, catalog, bug reports, README | In place, to be kept up to date |
 
@@ -115,9 +115,9 @@ Details are in `BUG_REPORTS.md`. The automated test A11Y-01 excludes this known 
 | Core suites | Login and PIM | Done |
 | Admin and My Info | Users, cross-user login, contact details | Done |
 | Data and API layer | `ApiClient`, `employee` and `systemUser` fixtures, API tests | Done |
-| Quality | Tags, a11y check, lint, stability runs | In progress |
+| Quality | Tags, a11y checks, lint, stability runs | In progress (tags and a11y done) |
 | Leave workflow | Entitlement, apply, approve, cancel | Planned |
-| CI and reporting | Allure published from CI, Firefox run | Planned |
+| CI and reporting | Allure published from CI, Firefox run | Allure published, Firefox planned |
 | Documentation | Architecture diagram, more bug reports | In progress |
 
 ## 13. Reporting

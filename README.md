@@ -108,7 +108,9 @@ orangehrm-playwright-e2e/
 | LG-02 | Invalid username is rejected | @regression |
 | LG-03 | Invalid password is rejected | @regression |
 | LG-04 | Empty fields show required errors | @regression |
+| LG-05 | Password field masks typed characters | @regression |
 | LG-06 | Logout returns to login and protects the dashboard | @regression |
+| LG-07 | Forgot password link opens the reset page | @regression |
 | LG-08 | Session survives a page reload | @regression |
 | NV-01 | Sidebar shows the main modules for Admin | @smoke |
 | NV-02 | Admin, PIM, Leave and Directory menus open the right page (4 tests) | @regression |
@@ -130,7 +132,7 @@ orangehrm-playwright-e2e/
 | A11Y-01 | Dashboard has no new critical accessibility violations | @regression |
 | A11Y-02 | Login page has no critical accessibility violations | @regression |
 
-**28 automated tests** (the Playwright run lists 29 entries, including the authentication setup). The full catalog, including planned scenarios, is in [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
+**30 automated tests** (the Playwright run lists 31 entries, including the authentication setup). The full catalog, including planned scenarios, is in [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
 
 ## Documentation
 
@@ -250,7 +252,7 @@ Playwright and raw Allure results are also uploaded as workflow artifacts.
 - [x] GitHub Actions workflow running the suite.
 - [x] Allure report generated in CI and published to GitHub Pages.
 - [x] API client with `employee` and `systemUser` fixtures and automatic cleanup.
-- [x] Login, logout and session scenarios (LG-01 to LG-04, LG-06, LG-08).
+- [x] Login, logout and session scenarios (LG-01 to LG-08).
 - [x] Navigation (NV-01, NV-02).
 - [x] PIM add, validation, search, edit, delete, duplicate ID.
 - [x] Admin: form, search, delete, new-user login.
@@ -261,13 +263,13 @@ Playwright and raw Allure results are also uploaded as workflow artifacts.
 - [x] Test plan, test case catalog and bug report.
 - [ ] Leave workflow tests, including a cross-user flow.
 - [ ] Remaining Admin scenarios: create user through the UI (AD-01), password rules (AD-05), job titles (AD-06), disabled user (AD-07).
-- [ ] Remaining scenarios: LG-05, LG-07, NV-03, PIM-02, PIM-08, API-05.
+- [ ] Remaining scenarios: NV-03, PIM-02, PIM-08, API-05.
 - [ ] Profile picture upload (MI-02).
 - [ ] Firefox run.
 - [ ] Linting and formatting (ESLint, Prettier).
 - [ ] Stability evaluation over 10 runs.
 - [ ] Architecture diagram.
-- [ ] Expand the suite to at least 30 automated tests (28 so far).
+- [x] Expand the suite to at least 30 automated tests.
 
 ## Test Automation Principles
 

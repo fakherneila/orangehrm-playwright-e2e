@@ -1,6 +1,6 @@
 # OrangeHRM — Test Case Catalog
 
-Last updated: 13 December 2026. **21 of 30** target tests automated.
+Last updated: 14 December 2026. **30 of 45** catalogued scenarios automated.
 
 Priority: P1 = critical, P2 = important, P3 = optional.
 Types: S = smoke, R = regression, N = negative, V = validation, X = cross-user workflow.
@@ -14,17 +14,17 @@ Status: Automated, Planned.
 | LG-02 | Invalid username shows an error | N | P1 | @regression | Automated |
 | LG-03 | Invalid password shows an error | N | P1 | @regression | Automated |
 | LG-04 | Empty credentials show required errors | V | P1 | @regression | Automated |
-| LG-05 | Password field masks characters | R | P3 | | Planned |
-| LG-06 | Logout redirects to login, protected URL redirects back | R | P1 | | Planned |
-| LG-07 | Forgot password opens the reset page | R | P3 | | Planned |
-| LG-08 | Session survives a page reload | R | P2 | | Planned |
+| LG-05 | Password field masks characters | R | P3 | @regression | Automated |
+| LG-06 | Logout redirects to login, protected URL redirects back | R | P1 | @regression | Automated |
+| LG-07 | Forgot password opens the reset page | R | P3 | @regression | Automated |
+| LG-08 | Session survives a page reload | R | P2 | @regression | Automated |
 
 ## 2. Navigation and Dashboard
 
 | ID | Scenario | Type | Pri | Tag | Status |
 |---|---|---|---|---|---|
 | NV-01 | Admin sees the main modules in the sidebar | S | P2 | @smoke | Automated |
-| NV-02 | Menu items open the correct pages | R | P2 | | Planned |
+| NV-02 | Admin, PIM, Leave and Directory menus open the correct pages (4 tests) | R | P2 | @regression | Automated |
 | NV-03 | Sidebar search filters the menu | R | P3 | | Planned |
 
 ## 3. PIM — Employees
@@ -86,13 +86,13 @@ Status: Automated, Planned.
 | ID | Scenario | Type | Pri | Tag | Status |
 |---|---|---|---|---|---|
 | A11Y-01 | No new critical violations on the dashboard (BUG-001 excluded) | R | P3 | @regression | Automated |
-| A11Y-02 | No critical violations on the login page | R | P3 | | Planned |
+| A11Y-02 | No critical violations on the login page | R | P3 | @regression | Automated |
 
 ## Summary
 
 | Module | Automated | Planned |
 |---|---|---|
-| Login | 6 | 2 |
+| Login | 8 | 0 |
 | Navigation | 5 | 1 |
 | PIM | 6 | 2 |
 | Admin | 4 | 4 |
@@ -100,6 +100,6 @@ Status: Automated, Planned.
 | My Info | 1 | 1 |
 | API | 4 | 1 |
 | Accessibility | 2 | 0 |
-| **Total** | **28** | **17** |
+| **Total** | **30** | **15** |
 
-The Playwright run reports 22 entries: these 21 tests plus the authentication setup project.
+Navigation counts NV-01 plus the four NV-02 tests. The Playwright run reports 31 entries: these 30 tests plus the authentication setup project.
