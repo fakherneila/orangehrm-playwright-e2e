@@ -45,20 +45,22 @@ orangehrm-playwright-e2e/
 ├── pages/
 │   ├── LoginPage.ts
 │   ├── PimPage.ts             # Employees
-│   ├── AdminPage.ts           # System users
+│   ├── AdminPage.ts           # System users and job titles
 │   └── MyInfoPage.ts          # Contact details
 │
 ├── tests/
 │   ├── auth.setup.ts          # Logs in once and saves the session
 │   ├── login/
 │   │   ├── login.spec.ts
-│   │   ├── login-ui.spec.ts   # Password masking, forgot-password  link
+│   │   ├── login-ui.spec.ts   # Password masking, forgot-password link
 │   │   └── session.spec.ts    # Logout and session reload
 │   ├── navigation/menu.spec.ts
 │   ├── pim/
 │   │   ├── employee.spec.ts
 │   │   └── employee-negative.spec.ts
-│   ├── admin/user-management.spec.ts
+│   ├── admin/
+│   │   ├── user-management.spec.ts
+│   │   └── user-lifecycle.spec.ts  # UI user creation, password rules, job titles, disabled user
 │   ├── my-info/profile.spec.ts
 │   ├── api/employees.api.spec.ts
 │   └── a11y/
@@ -90,14 +92,16 @@ orangehrm-playwright-e2e/
 
 - **Log in once.** A `setup` project authenticates as Admin and saves the session to `.auth/admin.json`. The `chromium` project depends on it.
 - **Unique data.** Every employee gets a generated first name (`QA` prefix plus a short unique id), so tests never depend on records that already exist on the shared demo.
-- **API setup, UI verification.** When data is only a precondition, the `employee` and `systemUser` fixtures create it through the API and delete it after the test.
-- **Ordered teardown.** The `systemUser` fixture deletes the user before its employee.
-- **Cross-user checks.** AD-03, MI-01, LG-06 and LG-08 open a second browser context without the admin session and log in as a freshly created ESS user. This keeps the shared Admin account and its saved session untouched, so logout and contact-detail edits never disturb parallel tests.
+- **API setup, UI verification.** When data is only a precondition, the `employee` and `systemUser` fixtures create it through the API and delete it after the test. When the UI flow is the feature under test (AD-01), the UI creates the data and the test cleans it up through the API.
+- **Ordered teardown.** The `systemUser` fixture deletes the user before its employee. AD-01 deletes its UI-created user before the `employee` fixture removes the employee.
+- **Cross-user checks.** AD-03, AD-07, MI-01, LG-06 and LG-08 open a second browser context without the admin session and log in as a freshly created ESS user. This keeps the shared Admin account and its saved session untouched, so logout and contact-detail edits never disturb parallel tests.
+- **Disabled accounts.** AD-07 creates a disabled user through the API and asserts the application answers `Account disabled`, which is distinct from `Invalid credentials`.
 - **Save before navigating.** `addEmployee()` waits for the Personal Details page, so the employee is persisted before any follow-up navigation.
-- **Hydration-aware forms.** OrangeHRM renders headers before forms are filled. Page objects wait for the data response (`gotoContactDetails()`) or the real field values (`gotoDetails()`) before editing. Without this, MI-01 was flaky: the late response overwrote the typed value.
+- **Read responses before navigating.** `createUserViaUi()` reads the POST response body immediately; after the redirect, Playwright no longer exposes it.
+- **Hydration-aware forms.** OrangeHRM renders headers before forms are filled. Page objects wait for the data response (`gotoContactDetails()`) or the real field values (`gotoDetails()`, `editJobTitle()`) before editing. Without this, MI-01 was flaky: the late response overwrote the typed value.
 - **Autocomplete handling.** The Employee Name suggestion text contains a double space, so suggestions are matched on the unique first name and rows on first name and last name separately.
 - **Labels not bound to inputs.** Fields are located from the `.oxd-input-group` that contains the label text.
-- **Safe deletion.** `deleteEmployee()` and `deleteUser()` assert that exactly one row matches before clicking the trash icon.
+- **Safe deletion.** `deleteEmployee()`, `deleteUser()` and `deleteJobTitle()` assert that exactly one row matches before clicking the trash icon.
 - **Known defects are explicit.** A11Y-01 excludes only the documented BUG-001 and fails on any other critical violation.
 - **No fixed waits.** The suite relies on Playwright auto-waiting and web-first assertions. No `waitForTimeout`.
 
@@ -122,9 +126,13 @@ orangehrm-playwright-e2e/
 | PIM-06 | Deleting an employee removes it from the list | @regression |
 | PIM-07 | Duplicate employee ID is rejected | @regression |
 | AD-00 | Add User form shows its main controls | @smoke |
+| AD-01 | Create an ESS system user through the UI | @regression |
 | AD-02 | Search a system user by username | @regression |
 | AD-03 | A new ESS user can log in | @regression |
 | AD-04 | Delete a system user | @regression |
+| AD-05 | Password rules are enforced on the form | @regression |
+| AD-06 | Create, edit and delete a job title | @regression |
+| AD-07 | A disabled user cannot log in | @regression |
 | MI-01 | ESS user edits own contact details and they persist | @regression |
 | API-01 | Listing employees returns 200 and a data array | @smoke |
 | API-02 | Creating an employee returns an empNumber | @regression |
@@ -133,7 +141,7 @@ orangehrm-playwright-e2e/
 | A11Y-01 | Dashboard has no new critical accessibility violations | @regression |
 | A11Y-02 | Login page has no critical accessibility violations | @regression |
 
-**30 automated tests** (the Playwright run lists 31 entries, including the authentication setup). The full catalog, including planned scenarios, is in [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
+**34 automated tests** (the Playwright run lists 35 entries, including the authentication setup). The full catalog, including planned scenarios, is in [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
 
 ## Documentation
 
@@ -256,21 +264,20 @@ Playwright and raw Allure results are also uploaded as workflow artifacts.
 - [x] Login, logout and session scenarios (LG-01 to LG-08).
 - [x] Navigation (NV-01, NV-02).
 - [x] PIM add, validation, search, edit, delete, duplicate ID.
-- [x] Admin: form, search, delete, new-user login.
+- [x] Admin: form, search, UI creation, delete, password rules, job titles, new-user login, disabled user.
 - [x] My Info contact details (MI-01).
 - [x] API tests (API-01 to API-04).
 - [x] `@smoke` / `@regression` tags and npm scripts.
 - [x] Accessibility checks on dashboard and login, with a documented defect (BUG-001).
 - [x] Test plan, test case catalog and bug report.
+- [x] Expand the suite to at least 30 automated tests (34 so far).
 - [ ] Leave workflow tests, including a cross-user flow.
-- [ ] Remaining Admin scenarios: create user through the UI (AD-01), password rules (AD-05), job titles (AD-06), disabled user (AD-07).
 - [ ] Remaining scenarios: NV-03, PIM-02, PIM-08, API-05.
 - [ ] Profile picture upload (MI-02).
 - [ ] Firefox run.
 - [ ] Linting and formatting (ESLint, Prettier).
 - [ ] Stability evaluation over 10 runs.
 - [ ] Architecture diagram.
-- [x] Expand the suite to at least 30 automated tests.
 
 ## Test Automation Principles
 
@@ -285,8 +292,8 @@ Playwright and raw Allure results are also uploaded as workflow artifacts.
 ## Known Limitations
 
 - **Shared public demo.** Data can be modified or reset by other users, and the site can be slow or unavailable. A failure on a single CI run does not always mean a code bug.
-- **Internal API.** `ApiClient` uses OrangeHRM's internal API (`/api/v2/pim/employees`, `/api/v2/admin/users`), which is not a documented public contract and may change. It is used only for setup and cleanup.
-- **Best-effort cleanup.** Teardown ignores deletion errors so a cleanup problem never hides the real test result. Employees created before cleanup existed may remain on the demo (first names starting with `QA`).
+- **Internal API.** `ApiClient` uses OrangeHRM's internal API (`/api/v2/pim/employees`, `/api/v2/admin/users`), which is not a documented public contract and may change. It is used for setup and cleanup, and to read the id of a user created through the UI.
+- **Best-effort cleanup.** Teardown ignores deletion errors so a cleanup problem never hides the real test result. A test that fails midway can leave records behind: employees (first names starting with `QA`), system users (`qa...`) or job titles (`QA Title ...`).
 - **ESS role only.** Users created through the API use role id 2 (ESS). Other roles have not been verified.
 - **Known accessibility defect.** BUG-001 (sidebar collapse button without an accessible name) is excluded from A11Y-01 on purpose.
 - **GitHub Pages deployment.** The first deployment timed out on GitHub's side; a re-run succeeded.

@@ -1,6 +1,6 @@
 # OrangeHRM — Test Case Catalog
 
-Last updated: 14 December 2026. **30 of 45** catalogued scenarios automated.
+Last updated: 14 December 2026. **34 of 45** catalogued scenarios automated.
 
 Priority: P1 = critical, P2 = important, P3 = optional.
 Types: S = smoke, R = regression, N = negative, V = validation, X = cross-user workflow.
@@ -45,13 +45,13 @@ Status: Automated, Planned.
 | ID | Scenario | Type | Pri | Tag | Status |
 |---|---|---|---|---|---|
 | AD-00 | Add User form shows its main controls | S | P2 | @smoke | Automated |
-| AD-01 | Create a system user with the ESS role through the UI | R | P1 | | Planned |
+| AD-01 | Create a system user with the ESS role through the UI | R | P1 | @regression | Automated |
 | AD-02 | Search a system user by username | R | P2 | @regression | Automated |
 | AD-03 | A new ESS user can log in | X | P1 | @regression | Automated |
 | AD-04 | Delete a system user | R | P2 | @regression | Automated |
-| AD-05 | Password rules are enforced | V | P2 | | Planned |
-| AD-06 | Create, edit and delete a job title | R | P3 | | Planned |
-| AD-07 | A disabled user cannot log in | X | P1 | | Planned |
+| AD-05 | Password rules are enforced on the form | V | P2 | @regression | Automated |
+| AD-06 | Create, edit and delete a job title | R | P3 | @regression | Automated |
+| AD-07 | A disabled user cannot log in (message: "Account disabled") | X | P1 | @regression | Automated |
 
 ## 5. Leave
 
@@ -95,11 +95,11 @@ Status: Automated, Planned.
 | Login | 8 | 0 |
 | Navigation | 5 | 1 |
 | PIM | 6 | 2 |
-| Admin | 4 | 4 |
+| Admin | 8 | 0 |
 | Leave | 0 | 6 |
 | My Info | 1 | 1 |
 | API | 4 | 1 |
 | Accessibility | 2 | 0 |
-| **Total** | **30** | **15** |
+| **Total** | **34** | **11** |
 
-Navigation counts NV-01 plus the four NV-02 tests. The Playwright run reports 31 entries: these 30 tests plus the authentication setup project.
+Navigation counts NV-01 plus the four NV-02 tests. The Playwright run reports 35 entries: these 34 tests plus the authentication setup project.

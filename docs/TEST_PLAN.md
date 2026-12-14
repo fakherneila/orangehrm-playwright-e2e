@@ -68,6 +68,7 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 - Tests create their own data through the API and delete it afterwards.
 - Cleanup is best effort, so a teardown problem never hides the real test result.
 - Shared accounts (the demo `Admin`) are never modified.
+- Job titles created by tests are named `QA Title <id>` and deleted by the test itself.
 
 ## 8. Entry Criteria
 
@@ -80,11 +81,11 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 
 | Criterion | Target | Status (14 Dec 2026) |
 |---|---|---|
-| Automated tests | 30 or more | 30 |
+| Automated tests | 30 or more | 34 |
 | Pass rate | 95% or higher over 10 CI runs | Not yet measured |
 | Flaky tests | None unexplained | One race condition found and fixed (MI-01), stable over 3 repeated runs |
 | Smoke suite | Under 3 minutes | Not re-measured with the current smoke set |
-| Full suite | Under 15 minutes | Not re-measured since 21 tests (about 1.5 minutes locally, 2 workers) |
+| Full suite | Under 15 minutes | Not re-measured with 34 tests (the Admin folder alone, 10 entries, took about 1.2 minutes locally) |
 | No hard sleeps | Zero `waitForTimeout` | Met |
 | Documentation | Plan, catalog, bug reports, README | In place, to be kept up to date |
 
@@ -98,6 +99,7 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 | Locator changes in new UI versions | Semantic locators, page objects, labels located through their input group |
 | Internal API is not a public contract | Used only for setup and cleanup, confirmed with real calls |
 | Leftover `QA` records after failed cleanup | Naming prefix makes them easy to find and remove |
+| A test that fails midway leaves records behind (users, job titles) | `QA` / `qa` naming prefixes make them easy to find and remove by hand |
 
 ## 11. Defects
 
@@ -113,7 +115,7 @@ Details are in `BUG_REPORTS.md`. The automated test A11Y-01 excludes this known 
 |---|---|---|
 | Foundation | Setup, config, storage state, fixtures | Done |
 | Core suites | Login and PIM | Done |
-| Admin and My Info | Users, cross-user login, contact details | Done |
+| Admin and My Info | Users (UI and API), job titles, disabled user, cross-user login, contact details | Done |
 | Data and API layer | `ApiClient`, `employee` and `systemUser` fixtures, API tests | Done |
 | Quality | Tags, a11y checks, lint, stability runs | In progress (tags and a11y done) |
 | Leave workflow | Entitlement, apply, approve, cancel | Planned |
