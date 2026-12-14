@@ -83,9 +83,9 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 |---|---|---|
 | Automated tests | 30 or more | 34 |
 | Pass rate | 95% or higher over 10 CI runs | Not yet measured |
-| Flaky tests | None unexplained | One race condition found and fixed (MI-01), stable over 3 repeated runs |
-| Smoke suite | Under 3 minutes | Not re-measured with the current smoke set |
-| Full suite | Under 15 minutes | Not re-measured with 34 tests (the Admin folder alone, 10 entries, took about 1.2 minutes locally) |
+| Flaky tests | None unexplained | Two found, both explained and fixed (MI-01 race, A11Y-01 loader timing) |
+| Smoke suite | Under 3 minutes | 33 s (6 entries) |
+| Full suite | Under 15 minutes | 2m54 (35 entries, 2 workers) |
 | No hard sleeps | Zero `waitForTimeout` | Met |
 | Documentation | Plan, catalog, bug reports, README | In place, to be kept up to date |
 
@@ -106,6 +106,8 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 | ID | Summary | Severity |
 |---|---|---|
 | BUG-001 | Sidebar collapse button has no accessible name | Major (axe: critical) |
+| BUG-002 | Dashboard icon buttons have no accessible name | Major (axe: critical) |
+| BUG-003 | Dashboard widget image has no alternative text | Major (axe: critical) |
 
 Details are in `BUG_REPORTS.md`. The automated test A11Y-01 excludes this known issue and fails on any other critical violation.
 
