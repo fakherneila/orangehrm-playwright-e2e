@@ -10,18 +10,28 @@
     "report:open": "allure open ./allure-report",
     "report:serve": "allure serve ./allure-results",
     "test:smoke": "playwright test --project=chromium --grep @smoke",
-    "test:regression": "playwright test --project=chromium --grep @regression"
+    "test:regression": "playwright test --project=chromium --grep @regression",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "keywords": [],
   "type": "commonjs",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
     "@faker-js/faker": "^10.6.0",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "allure": "^3.33.0",
     "allure-commandline": "^2.46.2",
     "allure-playwright": "^3.15.0",
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-playwright": "^2.12.3",
+    "prettier": "^3.10.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

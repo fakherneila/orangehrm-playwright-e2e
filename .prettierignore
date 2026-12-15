@@ -1,0 +1,8 @@
+docs
+README.md
+package-lock.json
+allure-report
+allure-results
+test-results
+playwright-report
+.github
