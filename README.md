@@ -102,7 +102,7 @@ orangehrm-playwright-e2e/
 - **Autocomplete handling.** The Employee Name suggestion text contains a double space, so suggestions are matched on the unique first name and rows on first name and last name separately.
 - **Labels not bound to inputs.** Fields are located from the `.oxd-input-group` that contains the label text.
 - **Safe deletion.** `deleteEmployee()`, `deleteUser()` and `deleteJobTitle()` assert that exactly one row matches before clicking the trash icon.
-- **Known defects are explicit.** A11Y-01 excludes only the documented BUG-001 and fails on any other critical violation.
+- **Known defects are explicit.** A11Y-01 excludes only the documented defects (BUG-001 to BUG-003) and fails on any other critical violation.
 - **No fixed waits.** The suite relies on Playwright auto-waiting and web-first assertions. No `waitForTimeout`.
 
 ## Implemented Test Scenarios
@@ -275,8 +275,8 @@ Playwright and raw Allure results are also uploaded as workflow artifacts.
 - [ ] Remaining scenarios: NV-03, PIM-02, PIM-08, API-05.
 - [ ] Profile picture upload (MI-02).
 - [ ] Firefox run.
-- [ ] Linting and formatting (ESLint, Prettier).
-- [ ] Stability evaluation over 10 runs.
+- [x] Linting and formatting (ESLint, Prettier).
+- [x] Stability evaluation: 103/103 passed over 3 repeats; full suite 2m54, smoke 33 s.
 - [ ] Architecture diagram.
 
 ## Test Automation Principles

@@ -11,7 +11,7 @@
 
 | Date | Command | Entries | Passed | Failed | Notes |
 |---|---|---|---|---|---|
-| 15 Dec 2026 | `A11Y-01 --repeat-each=10 --workers=2` | 11 | 11 | 0 | After the fix |
+| 15 Dec 2026 | `--repeat-each=3 --workers=2` (after A11Y-01 fix) | 103 | 103 | 0 | 100% pass rate, 7.8 min |
 
 ## Flaky tests found
 

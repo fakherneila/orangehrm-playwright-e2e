@@ -82,7 +82,7 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 | Criterion | Target | Status (14 Dec 2026) |
 |---|---|---|
 | Automated tests | 30 or more | 34 |
-| Pass rate | 95% or higher over 10 CI runs | Not yet measured |
+| Pass rate | 95% or higher over 10 CI runs | 100% locally (103/103 over 3 repeats); CI runs to be counted from Actions |
 | Flaky tests | None unexplained | Two found, both explained and fixed (MI-01 race, A11Y-01 loader timing) |
 | Smoke suite | Under 3 minutes | 33 s (6 entries) |
 | Full suite | Under 15 minutes | 2m54 (35 entries, 2 workers) |
