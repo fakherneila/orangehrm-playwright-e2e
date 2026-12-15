@@ -61,9 +61,7 @@ export class AdminPage {
     await this.selectOption("User Role", user.role);
     await this.selectOption("Status", user.status);
 
-    await this.group("Employee Name")
-      .locator("input")
-      .fill(user.employee.firstName);
+    await this.group("Employee Name").locator("input").fill(user.employee.firstName);
     // Le texte de l'option contient un double espace : on filtre sur le prénom unique
     await this.page
       .locator(".oxd-autocomplete-option")

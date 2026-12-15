@@ -16,9 +16,7 @@ export class PimPage {
     this.lastName = page.getByPlaceholder("Last Name");
     this.saveButton = page.getByRole("button", { name: "Save" });
     this.requiredErrors = page.getByText("Required", { exact: true });
-    this.employeeNameSearch = page
-      .getByPlaceholder("Type for hints...")
-      .first();
+    this.employeeNameSearch = page.getByPlaceholder("Type for hints...").first();
     this.searchButton = page.getByRole("button", { name: "Search" });
   }
 
@@ -48,9 +46,7 @@ export class PimPage {
   }
 
   async gotoDetails(empNumber: number, employee: EmployeeData) {
-    await this.page.goto(
-      `/web/index.php/pim/viewPersonalDetails/empNumber/${empNumber}`,
-    );
+    await this.page.goto(`/web/index.php/pim/viewPersonalDetails/empNumber/${empNumber}`);
     // Le titre s'affiche avant que le formulaire soit rempli : on attend les vraies valeurs
     await expect(this.firstName).toHaveValue(employee.firstName);
     await expect(this.lastName).toHaveValue(employee.lastName);

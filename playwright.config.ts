@@ -38,8 +38,7 @@ export default defineConfig({
   ],
 
   use: {
-    baseURL:
-      process.env.BASE_URL ?? "https://opensource-demo.orangehrmlive.com",
+    baseURL: process.env.BASE_URL ?? "https://opensource-demo.orangehrmlive.com",
 
     trace: "on-first-retry",
     screenshot: "only-on-failure",

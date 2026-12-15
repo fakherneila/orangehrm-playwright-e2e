@@ -49,7 +49,6 @@ export const test = base.extend<Fixtures>({
   myInfoPage: async ({ page }, use) => {
     await use(new MyInfoPage(page));
   },
-  
 });
 
 export { expect };

@@ -40,17 +40,9 @@ test.describe("Accessibility", () => {
             help: v.help,
           })),
         )
-        .filter(
-          (v) =>
-            !KNOWN_ISSUES.some(
-              (k) => k.rule === v.rule && k.target === v.target,
-            ),
-        );
+        .filter((v) => !KNOWN_ISSUES.some((k) => k.rule === v.rule && k.target === v.target));
 
-      expect(
-        unexpected,
-        "critical violations other than the known ones",
-      ).toEqual([]);
+      expect(unexpected, "critical violations other than the known ones").toEqual([]);
     },
   );
 });

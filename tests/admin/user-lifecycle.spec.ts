@@ -46,9 +46,7 @@ test.describe("Admin - user lifecycle and job titles", () => {
       // Confirmation différente : message de non-correspondance
       await confirm.fill("different");
       await confirm.press("Tab");
-      await expect(adminPage.fieldError("Confirm Password")).toContainText(
-        /do not match/i,
-      );
+      await expect(adminPage.fieldError("Confirm Password")).toContainText(/do not match/i);
 
       // Mot de passe conforme et confirmation identique : plus d'erreur
       await password.fill(STRONG_PASSWORD);
@@ -80,6 +78,7 @@ test.describe("Admin - user lifecycle and job titles", () => {
         await expect(adminPage.jobTitleRow(edited)).toHaveCount(0);
       } finally {
         // Nettoyage au mieux si le test a échoué en cours de route
+        // eslint-disable-next-line playwright/no-conditional-in-test -- cleanup only, not test logic
         if (current) await adminPage.deleteJobTitle(current).catch(() => {});
       }
     },

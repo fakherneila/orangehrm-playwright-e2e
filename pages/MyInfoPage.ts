@@ -29,9 +29,7 @@ export class MyInfoPage {
   // On attend la réponse GET des données avant de toucher au formulaire
   async gotoContactDetails(empNumber: number) {
     const loaded = this.contactDetailsLoaded();
-    await this.page.goto(
-      `/web/index.php/pim/contactDetails/empNumber/${empNumber}`,
-    );
+    await this.page.goto(`/web/index.php/pim/contactDetails/empNumber/${empNumber}`);
     await loaded;
     await expect(this.formLoader).toHaveCount(0);
   }

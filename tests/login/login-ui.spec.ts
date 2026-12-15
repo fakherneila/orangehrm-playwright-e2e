@@ -26,9 +26,7 @@ test.describe("Login page UI", () => {
       await page.getByText("Forgot your password?").click();
 
       await expect(page).toHaveURL(/requestPasswordResetCode/);
-      await expect(
-        page.getByRole("heading", { name: "Reset Password" }),
-      ).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Reset Password" })).toBeVisible();
     },
   );
 });

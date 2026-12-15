@@ -6,9 +6,7 @@ test.describe("API - Employees", () => {
     "API-01: Listing employees returns 200 and a data array",
     { tag: "@smoke" },
     async ({ request }) => {
-      const res = await request.get(
-        "/web/index.php/api/v2/pim/employees?limit=5&offset=0",
-      );
+      const res = await request.get("/web/index.php/api/v2/pim/employees?limit=5&offset=0");
       expect(res.status()).toBe(200);
 
       const body = await res.json();
@@ -41,9 +39,7 @@ test.describe("API - Employees", () => {
         expect(res.status()).toBe(200);
 
         const body = await res.json();
-        const empNumbers = body.data.map(
-          (e: { empNumber: number }) => e.empNumber,
-        );
+        const empNumbers = body.data.map((e: { empNumber: number }) => e.empNumber);
         expect(empNumbers).toContain(created.empNumber);
       } finally {
         await api.deleteEmployees([created.empNumber]).catch(() => {});
@@ -58,12 +54,9 @@ test.describe("API - Employees", () => {
       "API-03: Unauthenticated request is rejected",
       { tag: "@regression" },
       async ({ request }) => {
-        const res = await request.get(
-          "/web/index.php/api/v2/pim/employees?limit=5&offset=0",
-          {
-            maxRedirects: 0,
-          },
-        );
+        const res = await request.get("/web/index.php/api/v2/pim/employees?limit=5&offset=0", {
+          maxRedirects: 0,
+        });
         expect(res.ok()).toBeFalsy();
       },
     );

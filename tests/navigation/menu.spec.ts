@@ -14,10 +14,7 @@ test.describe("Navigation", () => {
       { tag: "@regression" },
       async ({ page }) => {
         await page.goto("/web/index.php/dashboard/index");
-        await page
-          .locator("aside")
-          .getByRole("link", { name: menu.name, exact: true })
-          .click();
+        await page.locator("aside").getByRole("link", { name: menu.name, exact: true }).click();
         await expect(page).toHaveURL(menu.url);
       },
     );

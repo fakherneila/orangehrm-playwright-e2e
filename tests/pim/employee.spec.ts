@@ -13,9 +13,7 @@ test.describe("PIM - Employee Management", () => {
 
       try {
         await expect(page).toHaveURL(/viewPersonalDetails/);
-        await expect(
-          page.getByRole("heading", { name: "Personal Details" }),
-        ).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Personal Details" })).toBeVisible();
       } finally {
         await api.deleteEmployees([empNumber]).catch(() => {});
       }

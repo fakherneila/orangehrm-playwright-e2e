@@ -8,6 +8,7 @@ setup("authenticate as Admin", async ({ page }) => {
   const username = process.env.ADMIN_USER;
   const password = process.env.ADMIN_PASS;
 
+  // eslint-disable-next-line playwright/no-conditional-in-test -- environment validation, not test logic
   if (!username || !password) {
     throw new Error("ADMIN_USER and ADMIN_PASS must be defined in .env");
   }
