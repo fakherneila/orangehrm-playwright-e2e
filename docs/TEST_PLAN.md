@@ -69,6 +69,7 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 - Cleanup is best effort, so a teardown problem never hides the real test result.
 - Shared accounts (the demo `Admin`) are never modified.
 - Job titles created by tests are named `QA Title <id>` and deleted by the test itself.
+- Leftover employees from failed runs can be removed with `npm run cleanup` (dry run) and `npm run cleanup:apply`. The script only matches a `QA...` first name with last name `TestEmployee`. System users and job titles are removed by hand.
 
 ## 8. Entry Criteria
 
@@ -79,13 +80,13 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 
 ## 9. Exit Criteria and Current Status
 
-| Criterion | Target | Status (14 Dec 2026) |
+| Criterion | Target | Status (17 Dec 2026) |
 |---|---|---|
-| Automated tests | 30 or more | 34 |
-| Pass rate | 95% or higher over 10 CI runs | 100% locally (103/103 over 3 repeats); CI runs to be counted from Actions |
-| Flaky tests | None unexplained | Two found, both explained and fixed (MI-01 race, A11Y-01 loader timing) |
-| Smoke suite | Under 3 minutes | 33 s (6 entries) |
-| Full suite | Under 15 minutes | 2m54 (35 entries, 2 workers) |
+| Automated tests | 30 or more | 36 |
+| Pass rate | 95% or higher over 10 CI runs | 100% locally (103/103 over 3 repeats on 15 Dec, 37/37 on 17 Dec). CI runs still to be counted |
+| Flaky tests | None unexplained | Two found and fixed (MI-01 race, A11Y-01 loader timing). One unexplained session loss on 17 Dec, not reproduced |
+| Smoke suite | Under 3 minutes | 33 s (6 entries, 15 Dec) |
+| Full suite | Under 15 minutes | 2.0 min (37 entries, 2 workers, 17 Dec) |
 | No hard sleeps | Zero `waitForTimeout` | Met |
 | Documentation | Plan, catalog, bug reports, README | In place, to be kept up to date |
 

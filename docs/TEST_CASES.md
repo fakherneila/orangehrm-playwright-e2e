@@ -1,10 +1,10 @@
 # OrangeHRM — Test Case Catalog
 
-Last updated: 14 December 2026. **34 of 45** catalogued scenarios automated.
+Last updated: 17 December 2026. **36 automated tests**, 8 scenarios planned.
 
 Priority: P1 = critical, P2 = important, P3 = optional.
 Types: S = smoke, R = regression, N = negative, V = validation, X = cross-user workflow.
-Status: Automated, Planned.
+Status: Automated, Planned, Covered.
 
 ## 1. Login and Session
 
@@ -25,7 +25,7 @@ Status: Automated, Planned.
 |---|---|---|---|---|---|
 | NV-01 | Admin sees the main modules in the sidebar | S | P2 | @smoke | Automated |
 | NV-02 | Admin, PIM, Leave and Directory menus open the correct pages (4 tests) | R | P2 | @regression | Automated |
-| NV-03 | Sidebar search filters the menu | R | P3 | | Planned |
+| NV-03 | Sidebar search filters the menu | R | P3 | @regression | Automated |
 
 ## 3. PIM — Employees
 
@@ -69,7 +69,7 @@ Status: Automated, Planned.
 | ID | Scenario | Type | Pri | Tag | Status |
 |---|---|---|---|---|---|
 | MI-01 | ESS user edits own contact details and they persist | R | P2 | @regression | Automated |
-| MI-02 | Employee uploads a profile picture | R | P3 | | Planned |
+| MI-02 | ESS user uploads a profile picture (upload accepted, success toast) | R | P3 | @regression | Automated |
 
 ## 7. API
 
@@ -79,13 +79,13 @@ Status: Automated, Planned.
 | API-02 | Creating an employee returns an empNumber | R | P1 | @regression | Automated |
 | API-03 | Unauthenticated request is rejected | N | P2 | @regression | Automated |
 | API-04 | A created employee appears in the filtered list | R | P1 | @regression | Automated |
-| API-05 | An API-created employee appears in the UI | R | P2 | | Planned |
+| API-05 | An API-created employee appears in the UI | R | P2 | | Covered by PIM-04 |
 
 ## 8. Accessibility
 
 | ID | Scenario | Type | Pri | Tag | Status |
 |---|---|---|---|---|---|
-| A11Y-01 | No new critical violations on the dashboard (BUG-001 excluded) | R | P3 | @regression | Automated |
+| A11Y-01 | No new critical violations on the dashboard (BUG-001 to BUG-003 excluded) | R | P3 | @regression | Automated |
 | A11Y-02 | No critical violations on the login page | R | P3 | @regression | Automated |
 
 ## Summary
@@ -93,13 +93,13 @@ Status: Automated, Planned.
 | Module | Automated | Planned |
 |---|---|---|
 | Login | 8 | 0 |
-| Navigation | 5 | 1 |
+| Navigation | 6 | 0 |
 | PIM | 6 | 2 |
 | Admin | 8 | 0 |
 | Leave | 0 | 6 |
-| My Info | 1 | 1 |
-| API | 4 | 1 |
+| My Info | 2 | 0 |
+| API | 4 | 0 |
 | Accessibility | 2 | 0 |
-| **Total** | **34** | **11** |
+| **Total** | **36** | **8** |
 
-Navigation counts NV-01 plus the four NV-02 tests. The Playwright run reports 35 entries: these 34 tests plus the authentication setup project.
+Navigation counts NV-01, the four NV-02 tests and NV-03. API-05 is covered by PIM-04 (employee created through the API, found through the UI). The Playwright run reports 37 entries: these 36 tests plus the authentication setup project.

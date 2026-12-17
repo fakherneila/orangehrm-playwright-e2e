@@ -17,6 +17,7 @@ The goal is a maintainable, reusable and reliable framework, not a collection of
 | Node.js | JavaScript runtime |
 | Allure | Test reporting and results visualization |
 | axe-core | Accessibility scanning |
+| ESLint + Prettier | Linting and formatting |
 | GitHub Actions | Continuous integration |
 | GitHub Pages | Hosting of the Allure report |
 | dotenv | Environment variable management |
@@ -29,7 +30,7 @@ orangehrm-playwright-e2e/
 ├── .auth/                     # Saved admin session (git-ignored)
 ├── .github/
 │   └── workflows/
-│       └── playwright.yml     # CI pipeline + Allure report publishing
+│       └── playwright.yml     # Lint, tests, Allure report publishing
 │
 ├── api/
 │   └── ApiClient.ts           # Employees and system users through OrangeHRM's internal API
@@ -37,7 +38,8 @@ orangehrm-playwright-e2e/
 ├── docs/
 │   ├── TEST_PLAN.md           # Scope, approach, risks, exit criteria
 │   ├── TEST_CASES.md          # Test case catalog with status
-│   └── BUG_REPORTS.md         # Defects found
+│   ├── BUG_REPORTS.md         # Defects found
+│   └── STABILITY.md           # Timings, repeat runs, flaky tests
 │
 ├── fixtures/
 │   └── test.ts                # Fixtures: page objects, api, employee, systemUser
@@ -48,20 +50,27 @@ orangehrm-playwright-e2e/
 │   ├── AdminPage.ts           # System users and job titles
 │   └── MyInfoPage.ts          # Contact details
 │
+├── scripts/
+│   └── cleanup-demo.ts        # Removes leftover QA employees from the demo
+│
 ├── tests/
 │   ├── auth.setup.ts          # Logs in once and saves the session
 │   ├── login/
 │   │   ├── login.spec.ts
 │   │   ├── login-ui.spec.ts   # Password masking, forgot-password link
 │   │   └── session.spec.ts    # Logout and session reload
-│   ├── navigation/menu.spec.ts
+│   ├── navigation/
+│   │   ├── menu.spec.ts
+│   │   └── sidebar-search.spec.ts
 │   ├── pim/
 │   │   ├── employee.spec.ts
 │   │   └── employee-negative.spec.ts
 │   ├── admin/
 │   │   ├── user-management.spec.ts
 │   │   └── user-lifecycle.spec.ts  # UI user creation, password rules, job titles, disabled user
-│   ├── my-info/profile.spec.ts
+│   ├── my-info/
+│   │   ├── profile.spec.ts
+│   │   └── profile-picture.spec.ts
 │   ├── api/employees.api.spec.ts
 │   └── a11y/
 │       ├── accessibility.spec.ts
@@ -72,6 +81,7 @@ orangehrm-playwright-e2e/
 │
 ├── .env                       # Local credentials (git-ignored)
 ├── .env.example               # Environment template
+├── eslint.config.mjs
 ├── playwright.config.ts
 ├── package.json
 └── README.md
@@ -86,6 +96,7 @@ orangehrm-playwright-e2e/
 | Page objects (`pages/`) | Locators and user actions for one page or functional area |
 | API client (`api/`) | Fast data setup and cleanup, bypassing the UI. Never used for the feature under test |
 | Utils (`utils/`) | Test data generation |
+| Scripts (`scripts/`) | Maintenance tools, not part of the test run |
 | Config | Browsers, timeouts, reporters and projects in `playwright.config.ts` |
 
 ### Design decisions
@@ -94,7 +105,7 @@ orangehrm-playwright-e2e/
 - **Unique data.** Every employee gets a generated first name (`QA` prefix plus a short unique id), so tests never depend on records that already exist on the shared demo.
 - **API setup, UI verification.** When data is only a precondition, the `employee` and `systemUser` fixtures create it through the API and delete it after the test. When the UI flow is the feature under test (AD-01), the UI creates the data and the test cleans it up through the API.
 - **Ordered teardown.** The `systemUser` fixture deletes the user before its employee. AD-01 deletes its UI-created user before the `employee` fixture removes the employee.
-- **Cross-user checks.** AD-03, AD-07, MI-01, LG-06 and LG-08 open a second browser context without the admin session and log in as a freshly created ESS user. This keeps the shared Admin account and its saved session untouched, so logout and contact-detail edits never disturb parallel tests.
+- **Cross-user checks.** AD-03, AD-07, MI-01, MI-02, LG-06 and LG-08 open a second browser context without the admin session and log in as a freshly created ESS user. This keeps the shared Admin account and its saved session untouched, so logout and profile edits never disturb parallel tests.
 - **Disabled accounts.** AD-07 creates a disabled user through the API and asserts the application answers `Account disabled`, which is distinct from `Invalid credentials`.
 - **Save before navigating.** `addEmployee()` waits for the Personal Details page, so the employee is persisted before any follow-up navigation.
 - **Read responses before navigating.** `createUserViaUi()` reads the POST response body immediately; after the redirect, Playwright no longer exposes it.
@@ -102,7 +113,7 @@ orangehrm-playwright-e2e/
 - **Autocomplete handling.** The Employee Name suggestion text contains a double space, so suggestions are matched on the unique first name and rows on first name and last name separately.
 - **Labels not bound to inputs.** Fields are located from the `.oxd-input-group` that contains the label text.
 - **Safe deletion.** `deleteEmployee()`, `deleteUser()` and `deleteJobTitle()` assert that exactly one row matches before clicking the trash icon.
-- **Known defects are explicit.** A11Y-01 excludes only the documented defects (BUG-001 to BUG-003) and fails on any other critical violation.
+- **Known defects are explicit.** A11Y-01 excludes only the documented defects (BUG-001 to BUG-003) and fails on any other critical violation. The scan waits for dashboard loaders first, otherwise it sees a varying set of widgets.
 - **No fixed waits.** The suite relies on Playwright auto-waiting and web-first assertions. No `waitForTimeout`.
 
 ## Implemented Test Scenarios
@@ -119,6 +130,7 @@ orangehrm-playwright-e2e/
 | LG-08 | Session survives a page reload | @regression |
 | NV-01 | Sidebar shows the main modules for Admin | @smoke |
 | NV-02 | Admin, PIM, Leave and Directory menus open the right page (4 tests) | @regression |
+| NV-03 | Sidebar search filters the menu | @regression |
 | PIM-01 | Add an employee with required fields | @smoke |
 | PIM-03 | First name and last name are required | @regression |
 | PIM-04 | Search for a newly created employee | @regression |
@@ -134,6 +146,7 @@ orangehrm-playwright-e2e/
 | AD-06 | Create, edit and delete a job title | @regression |
 | AD-07 | A disabled user cannot log in | @regression |
 | MI-01 | ESS user edits own contact details and they persist | @regression |
+| MI-02 | ESS user uploads a profile picture | @regression |
 | API-01 | Listing employees returns 200 and a data array | @smoke |
 | API-02 | Creating an employee returns an empNumber | @regression |
 | API-03 | Unauthenticated request is rejected | @regression |
@@ -141,13 +154,14 @@ orangehrm-playwright-e2e/
 | A11Y-01 | Dashboard has no new critical accessibility violations | @regression |
 | A11Y-02 | Login page has no critical accessibility violations | @regression |
 
-**34 automated tests** (the Playwright run lists 35 entries, including the authentication setup). The full catalog, including planned scenarios, is in [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
+**36 automated tests** (the Playwright run lists 37 entries, including the authentication setup). The full catalog, including planned scenarios, is in [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
 
 ## Documentation
 
 - [Test plan](docs/TEST_PLAN.md)
 - [Test case catalog](docs/TEST_CASES.md)
 - [Bug reports](docs/BUG_REPORTS.md)
+- [Stability log](docs/STABILITY.md)
 
 ## Getting Started
 
@@ -244,10 +258,14 @@ Open Allure reports through these commands rather than double-clicking `index.ht
 | `npx playwright test --debug` | Step through with the Inspector |
 | `npx playwright show-report` | Open the Playwright HTML report |
 | `npm run report:serve` | Generate and serve the Allure report |
+| `npm run lint` | Run ESLint |
+| `npm run format:check` | Check formatting with Prettier |
+| `npm run cleanup` | Dry run: list leftover `QA` employees on the demo |
+| `npm run cleanup:apply` | Delete the leftover `QA` employees (needs `.auth/admin.json`) |
 
 ## Continuous Integration
 
-The workflow in `.github/workflows/playwright.yml` runs the suite on every push and pull request. On `main`, it also generates the Allure report and publishes it to GitHub Pages, even when tests fail.
+The workflow in `.github/workflows/playwright.yml` runs lint and the full suite on every push and pull request, and nightly at 03:00 UTC. On `main`, it also generates the Allure report and publishes it to GitHub Pages, even when tests fail. The Pages artifact is named per run attempt (`github-pages-<attempt>`), so re-running a workflow does not create duplicate artifacts.
 
 **Latest Allure report:** [fakherneila.github.io/orangehrm-playwright-e2e](https://fakherneila.github.io/orangehrm-playwright-e2e/)
 
@@ -258,25 +276,26 @@ Playwright and raw Allure results are also uploaded as workflow artifacts.
 - [x] Playwright with TypeScript, environment variables, Allure.
 - [x] Page Object Model, Admin authentication and storage state.
 - [x] Unique test data generation.
-- [x] GitHub Actions workflow running the suite.
+- [x] GitHub Actions workflow running lint and the suite, with a nightly schedule.
 - [x] Allure report generated in CI and published to GitHub Pages.
 - [x] API client with `employee` and `systemUser` fixtures and automatic cleanup.
 - [x] Login, logout and session scenarios (LG-01 to LG-08).
-- [x] Navigation (NV-01, NV-02).
+- [x] Navigation (NV-01 to NV-03).
 - [x] PIM add, validation, search, edit, delete, duplicate ID.
 - [x] Admin: form, search, UI creation, delete, password rules, job titles, new-user login, disabled user.
-- [x] My Info contact details (MI-01).
+- [x] My Info: contact details and profile picture (MI-01, MI-02).
 - [x] API tests (API-01 to API-04).
 - [x] `@smoke` / `@regression` tags and npm scripts.
-- [x] Accessibility checks on dashboard and login, with a documented defect (BUG-001).
-- [x] Test plan, test case catalog and bug report.
-- [x] Expand the suite to at least 30 automated tests (34 so far).
-- [ ] Leave workflow tests, including a cross-user flow.
-- [ ] Remaining scenarios: NV-03, PIM-02, PIM-08, API-05.
-- [ ] Profile picture upload (MI-02).
-- [ ] Firefox run.
+- [x] Accessibility checks on dashboard and login, with documented defects (BUG-001 to BUG-003).
+- [x] Test plan, test case catalog, bug reports and stability log.
+- [x] Expand the suite to at least 30 automated tests (36 so far).
 - [x] Linting and formatting (ESLint, Prettier).
-- [x] Stability evaluation: 103/103 passed over 3 repeats; full suite 2m54, smoke 33 s.
+- [x] Local stability evaluation: 103/103 over 3 repeats, full suite 2.0 min, smoke 33 s.
+- [x] Demo cleanup script for leftover employees.
+- [ ] Leave workflow tests, including a cross-user flow.
+- [ ] Remaining PIM scenarios: PIM-02 (login details at creation), PIM-08 (list filters).
+- [ ] Pass rate over 10 CI runs.
+- [ ] Firefox run.
 - [ ] Architecture diagram.
 
 ## Test Automation Principles
@@ -292,11 +311,13 @@ Playwright and raw Allure results are also uploaded as workflow artifacts.
 ## Known Limitations
 
 - **Shared public demo.** Data can be modified or reset by other users, and the site can be slow or unavailable. A failure on a single CI run does not always mean a code bug.
+- **Session loss.** One local run lost the Admin session mid-run (cause not confirmed, not reproduced). Deleting `.auth` and re-running fixed it.
 - **Internal API.** `ApiClient` uses OrangeHRM's internal API (`/api/v2/pim/employees`, `/api/v2/admin/users`), which is not a documented public contract and may change. It is used for setup and cleanup, and to read the id of a user created through the UI.
-- **Best-effort cleanup.** Teardown ignores deletion errors so a cleanup problem never hides the real test result. A test that fails midway can leave records behind: employees (first names starting with `QA`), system users (`qa...`) or job titles (`QA Title ...`).
+- **Best-effort cleanup.** Teardown ignores deletion errors so a cleanup problem never hides the real test result. A test that fails midway can leave records behind: employees (first names starting with `QA`), system users (`qa...`) or job titles (`QA Title ...`). `npm run cleanup` handles employees only.
 - **ESS role only.** Users created through the API use role id 2 (ESS). Other roles have not been verified.
-- **Known accessibility defect.** BUG-001 (sidebar collapse button without an accessible name) is excluded from A11Y-01 on purpose.
-- **GitHub Pages deployment.** The first deployment timed out on GitHub's side; a re-run succeeded.
+- **Known accessibility defects.** BUG-001 to BUG-003 are excluded from A11Y-01 on purpose. The exclusion is by CSS class, so it cannot tell apart two elements sharing a class.
+- **Profile picture.** MI-02 asserts that the upload is accepted (success toast), not that the new picture is displayed.
+- **GitHub Pages deployment.** Re-running all jobs of a run once produced duplicate Pages artifacts; the per-attempt artifact name fixes it.
 - **Browser coverage.** Chromium only for now.
 
 ## Application Under Test
