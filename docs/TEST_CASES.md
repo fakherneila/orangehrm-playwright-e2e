@@ -1,6 +1,6 @@
 # OrangeHRM — Test Case Catalog
 
-Last updated: 17 December 2026. **36 automated tests**, 8 scenarios planned.
+Last updated: 17 December 2026. **41 automated tests**, 8 scenarios planned.
 
 Priority: P1 = critical, P2 = important, P3 = optional.
 Types: S = smoke, R = regression, N = negative, V = validation, X = cross-user workflow.
@@ -52,6 +52,9 @@ Status: Automated, Planned, Covered.
 | AD-05 | Password rules are enforced on the form | V | P2 | @regression | Automated |
 | AD-06 | Create, edit and delete a job title | R | P3 | @regression | Automated |
 | AD-07 | A disabled user cannot log in (message: "Account disabled") | X | P1 | @regression | Automated |
+| AD-08 | Job title name is required | V | P3 | @regression | Automated |
+| AD-09 | Add User requires its mandatory fields | V | P2 | @regression | Automated |
+| AD-10 | Duplicate username is flagged on the form | N | P2 | @regression | Automated |
 
 ## 5. Leave
 
@@ -80,6 +83,8 @@ Status: Automated, Planned, Covered.
 | API-03 | Unauthenticated request is rejected | N | P2 | @regression | Automated |
 | API-04 | A created employee appears in the filtered list | R | P1 | @regression | Automated |
 | API-05 | An API-created employee appears in the UI | R | P2 | | Covered by PIM-04 |
+| API-06 | Creating an employee without a first name is rejected | N | P2 | @regression | Automated |
+| API-07 | Unauthenticated create is rejected | N | P2 | @regression | Automated |
 
 ## 8. Accessibility
 
@@ -95,11 +100,11 @@ Status: Automated, Planned, Covered.
 | Login | 8 | 0 |
 | Navigation | 6 | 0 |
 | PIM | 6 | 2 |
-| Admin | 8 | 0 |
+| Admin | 11 | 0 |
 | Leave | 0 | 6 |
 | My Info | 2 | 0 |
-| API | 4 | 0 |
+| API | 6 | 0 |
 | Accessibility | 2 | 0 |
-| **Total** | **36** | **8** |
+| **Total** | **41** | **8** |
 
-Navigation counts NV-01, the four NV-02 tests and NV-03. API-05 is covered by PIM-04 (employee created through the API, found through the UI). The Playwright run reports 37 entries: these 36 tests plus the authentication setup project.
+Navigation counts NV-01, the four NV-02 tests and NV-03. API-05 is covered by PIM-04 (employee created through the API, found through the UI). The Playwright run reports 42 entries: these 41 tests plus the authentication setup project.

@@ -67,11 +67,14 @@ orangehrm-playwright-e2e/
 │   │   └── employee-negative.spec.ts
 │   ├── admin/
 │   │   ├── user-management.spec.ts
-│   │   └── user-lifecycle.spec.ts  # UI user creation, password rules, job titles, disabled user
+│   │   ├── user-lifecycle.spec.ts   # UI user creation, password rules, job titles, disabled user
+│   │   └── user-validation.spec.ts  # Required fields and duplicate username
 │   ├── my-info/
 │   │   ├── profile.spec.ts
 │   │   └── profile-picture.spec.ts
-│   ├── api/employees.api.spec.ts
+│   ├── api/
+│   │   ├── employees.api.spec.ts
+│   │   └── employees-negative.api.spec.ts  # Rejected requests
 │   └── a11y/
 │       ├── accessibility.spec.ts
 │       └── login-accessibility.spec.ts
@@ -88,6 +91,41 @@ orangehrm-playwright-e2e/
 ```
 
 ## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Local["Local machine / GitHub Actions runner"]
+        CFG["playwright.config.ts<br/>projects: setup, chromium"]
+        SETUP["tests/auth.setup.ts<br/>logs in once"]
+        AUTH[(".auth/admin.json<br/>saved session")]
+        SPECS["tests/*.spec.ts<br/>behavior and assertions"]
+        FIX["fixtures/test.ts<br/>pages, api, employee, systemUser"]
+        POM["pages/*.ts<br/>Page Objects"]
+        API["api/ApiClient.ts<br/>setup and cleanup"]
+        DATA["utils/dataFactory.ts<br/>unique QA data"]
+    end
+
+    DEMO["OrangeHRM public demo<br/>UI and internal API"]
+
+    subgraph Reporting["Reporting"]
+        ALLURE["Allure results"]
+        PAGES["GitHub Pages<br/>Allure report"]
+    end
+
+    CFG --> SETUP
+    SETUP --> AUTH
+    AUTH --> SPECS
+    SPECS --> FIX
+    FIX --> POM
+    FIX --> API
+    FIX --> DATA
+    POM -->|"browser actions"| DEMO
+    API -->|"create and delete records"| DEMO
+    SPECS --> ALLURE
+    ALLURE --> PAGES
+```
+
+Tests never talk to the application directly. They use fixtures, which hand out page objects (UI actions) and the API client (fast setup and cleanup).
 
 | Layer | Responsibility |
 |---|---|
@@ -113,8 +151,25 @@ orangehrm-playwright-e2e/
 - **Autocomplete handling.** The Employee Name suggestion text contains a double space, so suggestions are matched on the unique first name and rows on first name and last name separately.
 - **Labels not bound to inputs.** Fields are located from the `.oxd-input-group` that contains the label text.
 - **Safe deletion.** `deleteEmployee()`, `deleteUser()` and `deleteJobTitle()` assert that exactly one row matches before clicking the trash icon.
+- **Validation checks assert presence, not wording.** AD-08, AD-09 and AD-10 check that an error is shown and that the form was not submitted, not the exact message text.
 - **Known defects are explicit.** A11Y-01 excludes only the documented defects (BUG-001 to BUG-003) and fails on any other critical violation. The scan waits for dashboard loaders first, otherwise it sees a varying set of widgets.
 - **No fixed waits.** The suite relies on Playwright auto-waiting and web-first assertions. No `waitForTimeout`.
+
+## Why Playwright
+
+| Topic | Playwright (this project) | Selenium (Java + TestNG) | Robot Framework |
+|---|---|---|---|
+| Waiting | Auto-waits before actions; web-first assertions retry | Explicit waits written by hand (`WebDriverWait`) | Waits come from the underlying library (often SeleniumLibrary) |
+| Setup | One package installs the runner and browsers | Separate driver and test-runner setup | Framework plus a browser library |
+| Session reuse | Built in: `storageState` saved once by a `setup` project | Cookies must be handled manually | Depends on the library used |
+| Parallelism | Built in (`workers`) | Needs TestNG or a grid, with one driver per thread | Needs an extra tool for parallel runs |
+| API and UI in one tool | Yes: `request` fixture used for setup and cleanup | Needs a separate HTTP library | Possible with a library |
+| Debugging | Trace viewer, video, screenshots, codegen | Logs and screenshots, mostly custom | Logs and reports |
+| Test style | TypeScript code, Page Objects, fixtures | Java code, Page Objects | Keyword-driven, readable by non-programmers |
+
+**Why it fit this project.** The demo is a single-page application with spinners and slow responses, so auto-waiting removed most timing code. Fixtures made the API-assisted setup and automatic cleanup simple, and the shared `storageState` kept the suite at about 2 minutes. One real flaky test (MI-01) was a late response overwriting a typed value, and the fix was waiting for the specific data response rather than adding a delay.
+
+**Where the others are stronger.** Selenium has the widest language and browser-vendor support and a large existing ecosystem. Robot Framework lets non-programmers read and write tests through keywords. Neither was needed here, because the goal was a code-based, maintainable framework with API-assisted data setup.
 
 ## Implemented Test Scenarios
 
@@ -145,16 +200,21 @@ orangehrm-playwright-e2e/
 | AD-05 | Password rules are enforced on the form | @regression |
 | AD-06 | Create, edit and delete a job title | @regression |
 | AD-07 | A disabled user cannot log in | @regression |
+| AD-08 | Job title name is required | @regression |
+| AD-09 | Add User requires its mandatory fields | @regression |
+| AD-10 | Duplicate username is flagged on the form | @regression |
 | MI-01 | ESS user edits own contact details and they persist | @regression |
 | MI-02 | ESS user uploads a profile picture | @regression |
 | API-01 | Listing employees returns 200 and a data array | @smoke |
 | API-02 | Creating an employee returns an empNumber | @regression |
 | API-03 | Unauthenticated request is rejected | @regression |
 | API-04 | Created employee appears in the list | @regression |
+| API-06 | Creating an employee without a first name is rejected | @regression |
+| API-07 | Unauthenticated create is rejected | @regression |
 | A11Y-01 | Dashboard has no new critical accessibility violations | @regression |
 | A11Y-02 | Login page has no critical accessibility violations | @regression |
 
-**36 automated tests** (the Playwright run lists 37 entries, including the authentication setup). The full catalog, including planned scenarios, is in [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
+**41 automated tests** (the Playwright run lists 42 entries, including the authentication setup). The full catalog, including planned scenarios, is in [`docs/TEST_CASES.md`](docs/TEST_CASES.md).
 
 ## Documentation
 
@@ -265,6 +325,15 @@ Open Allure reports through these commands rather than double-clicking `index.ht
 
 ## Continuous Integration
 
+```mermaid
+flowchart LR
+    T["Trigger<br/>push, pull request,<br/>nightly 03:00 UTC, manual"] --> L["Lint"]
+    L --> R["Playwright tests<br/>chromium"]
+    R --> G["Generate Allure report"]
+    G --> U["Upload artifacts<br/>playwright-report, allure-results"]
+    G --> D["Deploy to GitHub Pages<br/>main only, even if tests fail"]
+```
+
 The workflow in `.github/workflows/playwright.yml` runs lint and the full suite on every push and pull request, and nightly at 03:00 UTC. On `main`, it also generates the Allure report and publishes it to GitHub Pages, even when tests fail. The Pages artifact is named per run attempt (`github-pages-<attempt>`), so re-running a workflow does not create duplicate artifacts.
 
 **Latest Allure report:** [fakherneila.github.io/orangehrm-playwright-e2e](https://fakherneila.github.io/orangehrm-playwright-e2e/)
@@ -283,20 +352,21 @@ Playwright and raw Allure results are also uploaded as workflow artifacts.
 - [x] Navigation (NV-01 to NV-03).
 - [x] PIM add, validation, search, edit, delete, duplicate ID.
 - [x] Admin: form, search, UI creation, delete, password rules, job titles, new-user login, disabled user.
+- [x] Admin and API validation and negative cases (AD-08 to AD-10, API-06, API-07).
 - [x] My Info: contact details and profile picture (MI-01, MI-02).
-- [x] API tests (API-01 to API-04).
+- [x] API tests (API-01 to API-04, API-06, API-07).
 - [x] `@smoke` / `@regression` tags and npm scripts.
 - [x] Accessibility checks on dashboard and login, with documented defects (BUG-001 to BUG-003).
 - [x] Test plan, test case catalog, bug reports and stability log.
-- [x] Expand the suite to at least 30 automated tests (36 so far).
+- [x] Expand the suite to at least 30 automated tests (41 so far).
 - [x] Linting and formatting (ESLint, Prettier).
-- [x] Local stability evaluation: 103/103 over 3 repeats, full suite 2.0 min, smoke 33 s.
+- [x] Local stability evaluation: 103/103 over 3 repeats, new tests stable over 5 repeats.
 - [x] Demo cleanup script for leftover employees.
+- [x] Architecture and CI diagrams.
 - [ ] Leave workflow tests, including a cross-user flow.
 - [ ] Remaining PIM scenarios: PIM-02 (login details at creation), PIM-08 (list filters).
 - [ ] Pass rate over 10 CI runs.
 - [ ] Firefox run.
-- [ ] Architecture diagram.
 
 ## Test Automation Principles
 
@@ -314,9 +384,11 @@ Playwright and raw Allure results are also uploaded as workflow artifacts.
 - **Session loss.** One local run lost the Admin session mid-run (cause not confirmed, not reproduced). Deleting `.auth` and re-running fixed it.
 - **Internal API.** `ApiClient` uses OrangeHRM's internal API (`/api/v2/pim/employees`, `/api/v2/admin/users`), which is not a documented public contract and may change. It is used for setup and cleanup, and to read the id of a user created through the UI.
 - **Best-effort cleanup.** Teardown ignores deletion errors so a cleanup problem never hides the real test result. A test that fails midway can leave records behind: employees (first names starting with `QA`), system users (`qa...`) or job titles (`QA Title ...`). `npm run cleanup` handles employees only.
+- **Unauthenticated create (API-07).** The test expects the server to reject the request. If the server ever accepted it, a `QAnoauth` employee would be created; `npm run cleanup:apply` does not match that name, so it would be removed by hand.
 - **ESS role only.** Users created through the API use role id 2 (ESS). Other roles have not been verified.
 - **Known accessibility defects.** BUG-001 to BUG-003 are excluded from A11Y-01 on purpose. The exclusion is by CSS class, so it cannot tell apart two elements sharing a class.
 - **Profile picture.** MI-02 asserts that the upload is accepted (success toast), not that the new picture is displayed.
+- **Validation messages.** AD-08 to AD-10 and API-06 assert that an error is shown or the request is rejected, not the exact wording.
 - **GitHub Pages deployment.** Re-running all jobs of a run once produced duplicate Pages artifacts; the per-attempt artifact name fixes it.
 - **Browser coverage.** Chromium only for now.
 

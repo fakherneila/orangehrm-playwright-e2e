@@ -1,19 +1,26 @@
 # Stability Log
 
-## Timings (local, Chromium, 2 workers, 15 Dec 2026)
+## Timings (local, Chromium, 2 workers)
 
-| Run | Entries | Duration |
-|---|---|---|
-| Full suite | 35 | 2m54 |
-| Smoke (`@smoke`) | 6 | 33 s |
+| Date | Run | Entries | Duration |
+|---|---|---|---|
+| 15 Dec 2026 | Full suite | 35 | 2m54 |
+| 15 Dec 2026 | Smoke (`@smoke`) | 6 | 33 s |
+| 17 Dec 2026 | Full suite | 37 | 2.0 min |
+
+The suite now has 42 entries. Full-suite duration is not re-measured for 42 entries yet.
 
 ## Local repeat runs
 
 | Date | Command | Entries | Passed | Failed | Notes |
 |---|---|---|---|---|---|
-| 17 Dec 2026 | `npx playwright test --project=chromium` (after `rm -rf .auth`) | 37 | 37 | 0 | 2.0 min |
-| 17 Dec 2026 | `--project=chromium` after `rm -rf .auth` | 37 | 37 | 0 | 2.0 min. Preceded by one run that lost the Admin session mid-run (see below) |
+| 15 Dec 2026 | `--repeat-each=3 --workers=2` (before the A11Y-01 fix) | 103 | 101 | 2 | Both failures were A11Y-01 |
+| 15 Dec 2026 | `A11Y-01 --repeat-each=10 --workers=2` (after waiting for loaders, before listing the defects) | 11 | 1 | 10 | All 10 failed: the now-deterministic scan exposed BUG-002 and BUG-003 |
+| 15 Dec 2026 | `--repeat-each=3 --workers=2` (after A11Y-01 fix) | 103 | 103 | 0 | 100% pass rate, 7.8 min |
+| 17 Dec 2026 | `--project=chromium` | 37 | 21 | 16 | Admin session lost mid-run (see flaky table). Not counted as a product failure |
+| 17 Dec 2026 | `--project=chromium` after `rm -rf .auth` | 37 | 37 | 0 | 2.0 min |
 | 17 Dec 2026 | `NV-03` and `MI-02` with `--repeat-each=5 --workers=2` | 11 | 11 | 0 | Both new tests stable |
+| 17 Dec 2026 | `AD-08` to `AD-10`, `API-06`, `API-07` with `--repeat-each=5 --workers=2` | 26 | 26 | 0 | 1.1 min. All new validation and negative tests stable |
 
 ## Flaky tests found
 

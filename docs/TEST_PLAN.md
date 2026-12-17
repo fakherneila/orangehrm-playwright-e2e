@@ -1,6 +1,6 @@
 # OrangeHRM — End-to-End Test Plan
 
-Last updated: 14 December 2026.
+Last updated: 17 December 2026.
 
 ## 1. Project Overview
 
@@ -28,7 +28,7 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 
 - Login and session behavior
 - Employee management (PIM)
-- Admin system user management
+- Admin system user and job title management
 - Leave management (planned)
 - My Info
 - Internal API calls used for test setup, plus API checks
@@ -59,7 +59,7 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 | Node.js / Playwright | Node.js and Playwright as listed in `package.json` |
 | Browser | Chromium (Firefox and WebKit planned) |
 | Workers | 2, to stay polite on the shared demo |
-| CI | GitHub Actions, on every push |
+| CI | GitHub Actions: lint and tests on every push and pull request, nightly at 03:00 UTC, manual runs |
 
 ## 7. Test Data Strategy
 
@@ -82,11 +82,11 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 
 | Criterion | Target | Status (17 Dec 2026) |
 |---|---|---|
-| Automated tests | 30 or more | 36 |
-| Pass rate | 95% or higher over 10 CI runs | 100% locally (103/103 over 3 repeats on 15 Dec, 37/37 on 17 Dec). CI runs still to be counted |
+| Automated tests | 30 or more | 41 |
+| Pass rate | 95% or higher over 10 CI runs | 100% locally (103/103 over 3 repeats on 15 Dec, 37/37 on 17 Dec, 26/26 over 5 repeats of the new validation and API negative tests). CI runs still to be counted |
 | Flaky tests | None unexplained | Two found and fixed (MI-01 race, A11Y-01 loader timing). One unexplained session loss on 17 Dec, not reproduced |
 | Smoke suite | Under 3 minutes | 33 s (6 entries, 15 Dec) |
-| Full suite | Under 15 minutes | 2.0 min (37 entries, 2 workers, 17 Dec) |
+| Full suite | Under 15 minutes | 2.0 min (37 entries, 2 workers, 17 Dec). Not re-measured with 42 entries |
 | No hard sleeps | Zero `waitForTimeout` | Met |
 | Documentation | Plan, catalog, bug reports, README | In place, to be kept up to date |
 
@@ -101,6 +101,8 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 | Internal API is not a public contract | Used only for setup and cleanup, confirmed with real calls |
 | Leftover `QA` records after failed cleanup | Naming prefix makes them easy to find and remove |
 | A test that fails midway leaves records behind (users, job titles) | `QA` / `qa` naming prefixes make them easy to find and remove by hand |
+| Admin session lost mid-run | Delete `.auth` and re-run; if it recurs, run with `--workers=1` to find the preceding test |
+| API-07 would create a record if the server accepted an unauthenticated request | Records use a `QAnoauth` first name and are removed by hand |
 
 ## 11. Defects
 
@@ -110,7 +112,7 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 | BUG-002 | Dashboard icon buttons have no accessible name | Major (axe: critical) |
 | BUG-003 | Dashboard widget image has no alternative text | Major (axe: critical) |
 
-Details are in `BUG_REPORTS.md`. The automated test A11Y-01 excludes this known issue and fails on any other critical violation.
+Details are in `BUG_REPORTS.md`. The automated test A11Y-01 excludes these known issues and fails on any other critical violation.
 
 ## 12. Deliverables and Schedule
 
@@ -118,13 +120,13 @@ Details are in `BUG_REPORTS.md`. The automated test A11Y-01 excludes this known 
 |---|---|---|
 | Foundation | Setup, config, storage state, fixtures | Done |
 | Core suites | Login and PIM | Done |
-| Admin and My Info | Users (UI and API), job titles, disabled user, cross-user login, contact details | Done |
-| Data and API layer | `ApiClient`, `employee` and `systemUser` fixtures, API tests | Done |
-| Quality | Tags, a11y checks, lint, stability runs | In progress (tags and a11y done) |
+| Admin and My Info | Users (UI and API), job titles, disabled user, cross-user login, contact details, profile picture | Done |
+| Data and API layer | `ApiClient`, `employee` and `systemUser` fixtures, API tests, negative cases | Done |
+| Quality | Tags, a11y checks, lint and format, local stability runs | Done. CI pass rate over 10 runs pending |
 | Leave workflow | Entitlement, apply, approve, cancel | Planned |
-| CI and reporting | Allure published from CI, Firefox run | Allure published, Firefox planned |
-| Documentation | Architecture diagram, more bug reports | In progress |
+| CI and reporting | Lint, nightly schedule, Allure published | Done. Firefox planned |
+| Documentation | Plan, catalog, bug reports, stability log, architecture diagrams | Done. Comparison with other tools in the README |
 
 ## 13. Reporting
 
-Allure and the Playwright HTML report show passed and failed tests, durations, error messages, screenshots, videos and traces on failure.
+Allure and the Playwright HTML report show passed and failed tests, durations, error messages, screenshots, videos and traces on failure. The Allure report is published to GitHub Pages from `main`.

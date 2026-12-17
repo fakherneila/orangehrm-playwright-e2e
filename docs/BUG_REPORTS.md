@@ -21,7 +21,6 @@ Every button has discernible text, an `aria-label`, or a `title`.
 **Evidence**
 axe-core output for rule `button-name`, selector `.oxd-main-menu-button`, 1 node. Covered by the automated test A11Y-01, which excludes this known issue.
 
-
 ## BUG-002: Dashboard icon buttons have no accessible name
 
 | Field | Content |
@@ -38,7 +37,7 @@ axe-core output for rule `button-name`, selector `.oxd-main-menu-button`, 1 node
 Every button has discernible text, an `aria-label`, or a `title`.
 
 **Actual result**
-Icon-only buttons matching `.oxd-icon-button--danger`, `.oxd-icon-button--info` and `.oxd-icon-button--solid-main` expose no accessible name, so screen readers cannot announce their purpose. [Name the widget they belong to.] Before the widgets finished loading, the scan reported only some of them, which made the first version of A11Y-01 intermittent.
+Icon-only buttons matching `.oxd-icon-button--danger`, `.oxd-icon-button--info` and `.oxd-icon-button--solid-main` expose no accessible name, so screen readers cannot announce their purpose. The dashboard widget they belong to has not been identified yet. Before the widgets finished loading, the scan reported only some of them, which made the first version of A11Y-01 intermittent.
 
 **Evidence**
 axe-core output, rule `button-name`, selectors above. Covered by A11Y-01, which lists them as known issues.
@@ -59,7 +58,7 @@ axe-core output, rule `button-name`, selectors above. Covered by A11Y-01, which 
 Every meaningful image has alternative text (or is marked decorative).
 
 **Actual result**
-The image matching `.orangehrm-buzz-widget-picture` has no `alt` attribute. [Describe what the image shows.]
+The image matching `.orangehrm-buzz-widget-picture` has no `alt` attribute. The class name suggests it belongs to the Buzz widget; this is inferred from the name and has not been confirmed in the page.
 
 **Evidence**
 axe-core output, rule `image-alt`, selector `.orangehrm-buzz-widget-picture`. Covered by A11Y-01, which lists it as a known issue.
