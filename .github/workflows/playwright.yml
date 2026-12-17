@@ -82,6 +82,7 @@ jobs:
         if: always() && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: allure-report/
 
   deploy-report:
