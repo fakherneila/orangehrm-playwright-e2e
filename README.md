@@ -8,6 +8,21 @@ The goal is a maintainable, reusable and reliable framework, not a collection of
 
 **Live Allure report:** [fakherneila.github.io/orangehrm-playwright-e2e](https://fakherneila.github.io/orangehrm-playwright-e2e/)
 
+[![Allure report](docs/images/allure-report.png)](https://fakherneila.github.io/orangehrm-playwright-e2e/)
+
+## Results
+
+| Metric | Value | Measured |
+|---|---|---|
+| Automated tests | 41 (42 entries with the authentication setup) | 20 Dec 2026 |
+| Full suite, local (Chromium, 2 workers) | 3m12s, 42/42 passed | 20 Dec 2026 |
+| Full suite, CI (test step) | 1.7 min, 42/42 passed (run #42) | 20 Dec 2026 |
+| Smoke suite (`@smoke`, 6 entries) | 36 s, 6/6 passed | 20 Dec 2026 |
+| Local repeat run (`--repeat-each=3`) | 103/103 passed | 15 Dec 2026 |
+| Accessibility defects found | 3 (BUG-001 to BUG-003) | 15 Dec 2026 |
+
+The pass rate over 10 CI runs is still to be measured. Details and the flaky-test history are in [`docs/STABILITY.md`](docs/STABILITY.md).
+
 ## Technology Stack
 
 | Technology | Purpose |
@@ -36,6 +51,8 @@ orangehrm-playwright-e2e/
 │   └── ApiClient.ts           # Employees and system users through OrangeHRM's internal API
 │
 ├── docs/
+│   ├── images/
+│   │   └── allure-report.png  # Screenshot of the published Allure report
 │   ├── TEST_PLAN.md           # Scope, approach, risks, exit criteria
 │   ├── TEST_CASES.md          # Test case catalog with status
 │   ├── BUG_REPORTS.md         # Defects found
@@ -416,7 +433,7 @@ Playwright and raw Allure results are also uploaded as workflow artifacts.
 - [x] Linting and formatting (ESLint, Prettier).
 - [x] Local stability evaluation: 103/103 over 3 repeats, new tests stable over 5 repeats.
 - [x] Demo cleanup script for leftover employees.
-- [x] Architecture and CI diagrams.
+- [x] Architecture and CI diagrams, Allure report screenshot.
 - [ ] Leave workflow tests, including a cross-user flow.
 - [ ] Remaining PIM scenarios: PIM-02 (login details at creation), PIM-08 (list filters).
 - [ ] Pass rate over 10 CI runs.
@@ -437,7 +454,7 @@ Playwright and raw Allure results are also uploaded as workflow artifacts.
 - **Shared public demo.** Data can be modified or reset by other users, and the site can be slow or unavailable. A failure on a single CI run does not always mean a code bug.
 - **Session loss.** One local run lost the Admin session mid-run (cause not confirmed, not reproduced). Deleting `.auth` and re-running fixed it.
 - **Internal API.** `ApiClient` uses OrangeHRM's internal API (`/api/v2/pim/employees`, `/api/v2/admin/users`), which is not a documented public contract and may change. It is used for setup and cleanup, and to read the id of a user created through the UI.
-- **Best-effort cleanup.** Teardown ignores deletion errors so a cleanup problem never hides the real test result. A test that fails midway can leave records behind: employees (first names starting with `QA`), system users (`qa...`) or job titles (`QA Title ...`). `npm run cleanup` handles employees only.
+- **Best-effort cleanup.** Teardown ignores deletion errors so a cleanup problem never hides the real test result. A test that fails midway can leave records behind: employees (first names starting with `QA`), system users (`qa...`) or job titles (`QA Title ...`). `npm run cleanup` handles employees only, and only matches a `QA...` first name with last name `TestEmployee`.
 - **Unauthenticated create (API-07).** The test expects the server to reject the request. If the server ever accepted it, a `QAnoauth` employee would be created; `npm run cleanup:apply` does not match that name, so it would be removed by hand.
 - **ESS role only.** Users created through the API use role id 2 (ESS). Other roles have not been verified.
 - **Known accessibility defects.** BUG-001 to BUG-003 are excluded from A11Y-01 on purpose. The exclusion is by CSS class, so it cannot tell apart two elements sharing a class.
