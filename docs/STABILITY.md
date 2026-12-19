@@ -7,8 +7,8 @@
 | 15 Dec 2026 | Full suite | 35 | 2m54 |
 | 15 Dec 2026 | Smoke (`@smoke`) | 6 | 33 s |
 | 17 Dec 2026 | Full suite | 37 | 2.0 min |
-
-The suite now has 42 entries. Full-suite duration is not re-measured for 42 entries yet.
+| 20 Dec 2026 | Full suite | 42 | 3m12s |
+| 20 Dec 2026 | Smoke (`@smoke`) | 6 | 36 s |
 
 ## Local repeat runs
 
@@ -21,6 +21,7 @@ The suite now has 42 entries. Full-suite duration is not re-measured for 42 entr
 | 17 Dec 2026 | `--project=chromium` after `rm -rf .auth` | 37 | 37 | 0 | 2.0 min |
 | 17 Dec 2026 | `NV-03` and `MI-02` with `--repeat-each=5 --workers=2` | 11 | 11 | 0 | Both new tests stable |
 | 17 Dec 2026 | `AD-08` to `AD-10`, `API-06`, `API-07` with `--repeat-each=5 --workers=2` | 26 | 26 | 0 | 1.1 min. All new validation and negative tests stable |
+| 20 Dec 2026 | `--project=chromium` | 42 | 42 | 0 | 3m12s. Full suite after adding the validation and API negative tests |
 
 ## Flaky tests found
 

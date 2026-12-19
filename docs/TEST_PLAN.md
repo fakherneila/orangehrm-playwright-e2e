@@ -1,6 +1,6 @@
 # OrangeHRM — End-to-End Test Plan
 
-Last updated: 17 December 2026.
+Last updated: 20 December 2026.
 
 ## 1. Project Overview
 
@@ -80,13 +80,13 @@ Ore2E is a maintainable End-to-End test automation framework for OrangeHRM, buil
 
 ## 9. Exit Criteria and Current Status
 
-| Criterion | Target | Status (17 Dec 2026) |
+| Criterion | Target | Status (20 Dec 2026) |
 |---|---|---|
 | Automated tests | 30 or more | 41 |
 | Pass rate | 95% or higher over 10 CI runs | 100% locally (103/103 over 3 repeats on 15 Dec, 37/37 on 17 Dec, 26/26 over 5 repeats of the new validation and API negative tests). CI runs still to be counted |
 | Flaky tests | None unexplained | Two found and fixed (MI-01 race, A11Y-01 loader timing). One unexplained session loss on 17 Dec, not reproduced |
-| Smoke suite | Under 3 minutes | 33 s (6 entries, 15 Dec) |
-| Full suite | Under 15 minutes | 2.0 min (37 entries, 2 workers, 17 Dec). Not re-measured with 42 entries |
+| Smoke suite | Under 3 minutes | 36 s (6 entries, 2 workers, 20 Dec) |
+| Full suite | Under 15 minutes | 3m12s (42 entries, 2 workers, 20 Dec). Was 2.0 min with 37 entries on 17 Dec |
 | No hard sleeps | Zero `waitForTimeout` | Met |
 | Documentation | Plan, catalog, bug reports, README | In place, to be kept up to date |
 

@@ -221,7 +221,7 @@ Tests never talk to the application directly. They use fixtures, which hand out 
 | Debugging | Trace viewer, video, screenshots, codegen | Logs and screenshots, mostly custom | Logs and reports |
 | Test style | TypeScript code, Page Objects, fixtures | Java code, Page Objects | Keyword-driven, readable by non-programmers |
 
-**Why it fit this project.** The demo is a single-page application with spinners and slow responses, so auto-waiting removed most timing code. Fixtures made the API-assisted setup and automatic cleanup simple, and the shared `storageState` kept the suite at about 2 minutes. One real flaky test (MI-01) was a late response overwriting a typed value, and the fix was waiting for the specific data response rather than adding a delay.
+**Why it fit this project.** The demo is a single-page application with spinners and slow responses, so auto-waiting removed most timing code. Fixtures made the API-assisted setup and automatic cleanup simple, and the shared `storageState` kept the full suite at about 3 minutes. One real flaky test (MI-01) was a late response overwriting a typed value, and the fix was waiting for the specific data response rather than adding a delay.
 
 **Where the others are stronger.** Selenium has the widest language and browser-vendor support and a large existing ecosystem. Robot Framework lets non-programmers read and write tests through keywords. Neither was needed here, because the goal was a code-based, maintainable framework with API-assisted data setup.
 
