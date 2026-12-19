@@ -125,6 +125,60 @@ flowchart LR
     ALLURE --> PAGES
 ```
 
+### Test structure
+
+```mermaid
+flowchart TD
+    subgraph Tests["Test suites (tests/)"]
+        LOGIN["login/<br/>login, login-ui, session"]
+        NAV["navigation/<br/>menu, sidebar-search"]
+        PIM["pim/<br/>employee, employee-negative"]
+        ADMIN["admin/<br/>user-management, user-lifecycle,<br/>user-validation"]
+        MYINFO["my-info/<br/>profile, profile-picture"]
+        APIT["api/<br/>employees, employees-negative"]
+        A11Y["a11y/<br/>dashboard, login"]
+    end
+
+    subgraph Support["Test support"]
+        SETUP["auth.setup.ts<br/>logs in once"]
+        FIX["fixtures/test.ts<br/>pages, api, employee, systemUser"]
+        DATA["utils/dataFactory.ts<br/>unique QA data"]
+    end
+
+    subgraph POs["Page objects (pages/)"]
+        LP["LoginPage"]
+        PP["PimPage"]
+        AP["AdminPage"]
+        MP["MyInfoPage"]
+    end
+
+    CLIENT["api/ApiClient.ts"]
+    DEMO["OrangeHRM public demo"]
+
+    SETUP -->|"saves .auth/admin.json"| Tests
+    LOGIN -.->|"starts without the saved session"| LP
+    LOGIN -.->|"fresh context as ESS user"| FIX
+    NAV --> FIX
+    PIM --> PP
+    ADMIN --> AP
+    MYINFO --> MP
+    MYINFO -.->|"fresh context as ESS user"| FIX
+    APIT --> CLIENT
+    A11Y --> FIX
+
+    PIM --> FIX
+    ADMIN --> FIX
+    FIX --> CLIENT
+    FIX --> DATA
+    PP --> DEMO
+    AP --> DEMO
+    MP --> DEMO
+    LP --> DEMO
+    CLIENT --> DEMO
+```
+
+Solid arrows are direct use. Dashed arrows mark special handling: the login specs run without the Admin session, and several specs open a second browser context to act as a freshly created ESS user, so the shared Admin session is never touched.
+
 Tests never talk to the application directly. They use fixtures, which hand out page objects (UI actions) and the API client (fast setup and cleanup).
 
 | Layer | Responsibility |
